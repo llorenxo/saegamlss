@@ -37,6 +37,17 @@
 sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  sa, w = NULL, fdis,
                         index = "all", epsilon = 1, seed = 123){
 
+  if (!is.data.frame(sample)) stop("'sample' must be a data.frame")
+  if (!is.character(y) || length(y) != 1 || !y %in% names(sample)) stop("'y' must be the name of a variable of 'sample'")
+  if (!is.character(sa) || length(sa) != 1 || !sa %in% names(sample)) stop("'sa' must be the name of a variable of 'sample'")
+  if (!is.null(w) && (!is.character(w) || length(w) != 1 || !w %in% names(sample))) stop("'w' must be NULL or the name of a variable of 'sample'")
+  if (any(is.na(sample[[y]]))) stop("the dependent variable contains missing values")
+  if (any(sample[[y]] <= 0)) stop("the dependent variable must be strictly positive")
+  if (!is.null(w) && any(sample[[w]] <= 0, na.rm = TRUE)) stop("the weights must be strictly positive")
+  if (length(fdis) != 1 || !fdis %in% c("LOGNO", "GB2", "EXP", "WEI", "GA", "PARETO1o")) stop("'fdis' must be one of \"LOGNO\", \"GB2\", \"EXP\", \"WEI\", \"GA\", \"PARETO1o\"")
+  if (length(index) != 1 || !index %in% c("all", "Gini", "Theil", "Atkinson")) stop("'index' must be \"all\", \"Gini\", \"Theil\" or \"Atkinson\"")
+  if (!is.numeric(epsilon) || length(epsilon) != 1 || epsilon < 0) stop("'epsilon' must be a non-negative number")
+
 
   input_var <- list("sample" = sample,
                     "y" = y,

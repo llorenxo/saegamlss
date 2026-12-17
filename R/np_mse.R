@@ -31,6 +31,11 @@
 
 np_mse <- function(est, ncomp,  R = 200){
 
+  if (!inherits(est, "saegamlss") || is.null(est$input_var$index) || is.null(est$input_var$sample)) stop("'est' must be an object returned by sa_p_index()")
+  if (!is.character(ncomp) || length(ncomp) != 1 || !ncomp %in% names(est$input_var$sample)) stop("'ncomp' must be the name of a variable of the sample used in sa_p_index()")
+  if (any(est$input_var$sample[[ncomp]] < 1)) stop("the number of components must be at least 1 for each household")
+  if (!is.numeric(R) || length(R) != 1 || R < 2) stop("'R' must be an integer greater than 1")
+
 
   set.seed(est$input_var$seed)
 

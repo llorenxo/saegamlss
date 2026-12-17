@@ -51,6 +51,17 @@ m_selection <- function(sample, y, f_cov, kp = 2,
                         ndis = 3, R = 200, k = 7, type = "B", fix_dis = NULL,
                         supp = TRUE, seed = 123) {
 
+  if (!is.data.frame(sample)) stop("'sample' must be a data.frame")
+  if (!is.character(y) || length(y) != 1) stop("'y' must be the name of the dependent variable")
+  if (!y %in% names(sample)) stop("variable '", y, "' not found in 'sample'")
+  if (any(is.na(sample[[y]]))) stop("the dependent variable contains missing values")
+  if (!inherits(f_cov, "formula")) stop("'f_cov' must be a formula, e.g. ~ x1 + x2 + random(sa)")
+  if (length(type) != 1 || !type %in% c("A", "B")) stop("'type' must be \"A\" or \"B\"")
+  if (!is.numeric(ndis) || length(ndis) != 1 || ndis < 1) stop("'ndis' must be a positive integer")
+  if (!is.numeric(R) || length(R) != 1 || R < 1) stop("'R' must be a positive integer")
+  if (!is.numeric(k) || length(k) != 1 || k < 2) stop("'k' must be an integer greater than 1")
+  if (!is.numeric(kp) || length(kp) != 1 || kp <= 0) stop("'kp' must be a positive number")
+
   set.seed(seed)
 
   if(isTRUE(supp)) {

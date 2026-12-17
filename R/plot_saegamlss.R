@@ -81,9 +81,9 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
              "Theil.MSE" %in% names(x[[1]])|
              "Atkinson.MSE" %in% names(x[[1]])) {
 
-  if (is.null(compare.Gini) & "Gini.MSE" %in% names(x[[1]]) ) stop(print("Error: an MSE to be compared is required"))
-  if (is.null(compare.Theil) & "Theil.MSE" %in% names(x[[1]]) ) stop(print("Error: an MSE to be compared is required"))
-  if (is.null(compare.Atkinson) & "Atkinson.MSE" %in% names(x[[1]]) ) stop(print("Error: an MSE to be compared is required"))
+  if (is.null(compare.Gini) & "Gini.MSE" %in% names(x[[1]]) ) stop("an MSE to be compared is required")
+  if (is.null(compare.Theil) & "Theil.MSE" %in% names(x[[1]]) ) stop("an MSE to be compared is required")
+  if (is.null(compare.Atkinson) & "Atkinson.MSE" %in% names(x[[1]]) ) stop("an MSE to be compared is required")
 
   Value <- Estimator <- NULL
 
@@ -189,9 +189,9 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
 
   } else {
 
-    if (is.null(compare.Mean) & "Mean.MSE" %in% names(x$est_mse)) stop(print("Error: an MSE to be compared is required"))
-    if (is.null(compare.HCR) & "Mean.HCR" %in% names(x$est_mse)) stop(print("Error: an MSE to be compared is required"))
-    if (is.null(compare.param) & "Mean.param" %in% names(x$est_mse)) stop(print("Error: an MSE to be compared is required"))
+    if (is.null(compare.Mean) & "Mean.MSE" %in% names(x$est_mse)) stop("an MSE to be compared is required")
+    if (is.null(compare.HCR) & "Mean.HCR" %in% names(x$est_mse)) stop("an MSE to be compared is required")
+    if (is.null(compare.param) & "Mean.param" %in% names(x$est_mse)) stop("an MSE to be compared is required")
 
 
     Value <- Estimator <- NULL

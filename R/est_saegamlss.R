@@ -77,6 +77,27 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
                           param = "both",
                           tau.fix = NULL, nu.fix = NULL, z = NULL, seed = 123) {
 
+  if (!is.data.frame(sample)) stop("'sample' must be a data.frame")
+  if (!is.data.frame(nonsample)) stop("'nonsample' must be a data.frame")
+  if (!is.character(sa) || length(sa) != 1) stop("'sa' must be the name of the variable containing the areas")
+  if (!sa %in% names(sample)) stop("variable '", sa, "' not found in 'sample'")
+  if (!sa %in% names(nonsample)) stop("variable '", sa, "' not found in 'nonsample'")
+  if (!is.character(y_dip) || length(y_dip) != 1) stop("'y_dip' must be the name of the dependent variable")
+  if (!y_dip %in% names(sample)) stop("variable '", y_dip, "' not found in 'sample'")
+  if (any(is.na(sample[[y_dip]]))) stop("the dependent variable contains missing values")
+  if (!inherits(f1, "formula")) stop("'f1' must be a formula")
+  if (!as.character(f1[[2]]) %in% names(sample)) stop("the response of 'f1' is not a variable of 'sample'")
+  if (!is.null(f2) && !inherits(f2, "formula")) stop("'f2' must be a formula or NULL")
+  if (!is.null(f3) && !inherits(f3, "formula")) stop("'f3' must be a formula or NULL")
+  if (!is.null(f4) && !inherits(f4, "formula")) stop("'f4' must be a formula or NULL")
+  if (!is.function(Dis)) stop("'Dis' must be a random generation function of gamlss, e.g. rNO")
+  if (!is.numeric(R) || length(R) != 1 || R < 1) stop("'R' must be a positive integer")
+  if (!is.function(param) && (length(param) != 1 || !param %in% c("mean", "HCR", "both"))) stop("'param' must be \"mean\", \"HCR\", \"both\" or a function")
+  if (!is.null(z) && (!is.numeric(z) || length(z) != 1)) stop("'z' must be a single numeric value")
+  if (!is.null(tau.fix) && !is.null(nu.fix)) stop("only one of 'tau.fix' and 'nu.fix' can be used")
+  if ((!is.null(tau.fix) || !is.null(nu.fix)) && count_arguments(Dis) - 1 != 4) stop("'tau.fix' and 'nu.fix' can be used only with a four-parameter distribution, e.g. GB2")
+  if ("id" %in% names(sample) && "id" %in% names(nonsample) && any(sample$id %in% nonsample$id)) stop("'nonsample' must contain only non-sampled units")
+
   set.seed(seed)
 
   if (is.factor(sample[[sa]])) {

@@ -49,7 +49,6 @@ p_index(mu=5, sigma=2, nu=1, tau=1, fdis="GB2", index="all", epsilon=2)
 
 p_index(mu = 10, sigma=0.8, fdis="EXP", index="Gini", epsilon=2)
 p_index(mu = 10, sigma=0.8, fdis="EXP", index="Theil", epsilon=2)
-p_index(mu = 10, sigma=0.8, fdis="EXP", index="Atkinson", epsilon=2)
 p_index(mu = 10, sigma=0.8, fdis="EXP", index="all", epsilon=2)
 
 }

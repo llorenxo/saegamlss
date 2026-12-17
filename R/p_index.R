@@ -25,13 +25,22 @@
 #'
 #' p_index(mu = 10, sigma=0.8, fdis="EXP", index="Gini", epsilon=2)
 #' p_index(mu = 10, sigma=0.8, fdis="EXP", index="Theil", epsilon=2)
-#' p_index(mu = 10, sigma=0.8, fdis="EXP", index="Atkinson", epsilon=2)
 #' p_index(mu = 10, sigma=0.8, fdis="EXP", index="all", epsilon=2)
 #'
 #' @author Lorenzo Mori and Maria Rosaria Ferrante
 
 p_index  <- function (mu, sigma = NULL, nu = NULL,
                       tau = NULL, fdis, index="all", epsilon=1) {
+
+  if (length(fdis) != 1 || !fdis %in% c("LOGNO", "GB2", "EXP", "WEI", "GA", "GAMMA", "PARETO1o", "Pareto")) stop("'fdis' must be one of \"LOGNO\", \"GB2\", \"EXP\", \"WEI\", \"GA\", \"PARETO1o\"")
+  if (length(index) != 1 || !index %in% c("all", "Gini", "Theil", "Atkinson")) stop("'index' must be \"all\", \"Gini\", \"Theil\" or \"Atkinson\"")
+  if (!is.numeric(epsilon) || length(epsilon) != 1 || epsilon < 0) stop("'epsilon' must be a non-negative number")
+  if (fdis != "EXP" && is.null(sigma)) stop("'sigma' is required for the ", fdis, " distribution")
+  if (fdis == "GB2" && (is.null(nu) || is.null(tau))) stop("'nu' and 'tau' are required for the GB2 distribution")
+  if (fdis == "GB2" && index %in% c("all", "Atkinson") && missing(mu)) stop("'mu' is required for the Atkinson index of the GB2 distribution")
+  if (!is.null(sigma) && any(sigma <= 0)) stop("'sigma' must be positive")
+  if (fdis %in% c("PARETO1o", "Pareto") && any(sigma <= 1)) stop("the inequality indices of the Pareto distribution require 'sigma' greater than 1")
+  if (index == "Atkinson" && fdis %in% c("EXP", "WEI", "GA", "GAMMA")) stop("the Atkinson index is not implemented for the ", fdis, " distribution")
 
 
   if (index=="all"){
@@ -52,19 +61,19 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
 
       gini <- 0.5
       theil <- theil.exp(mu=mu)
-      atkinson <- print("The Atkinson index for this distribution is not already implemented")
+      atkinson <- NA_real_
 
     } else if (fdis=="WEI"){
 
       gini <- gini.weibull(sigma=sigma)
       theil <- theil.weibull(sigma=sigma)
-      atkinson <- print("The Atkinson index for this distribution is not already implemented")
+      atkinson <- NA_real_
 
     } else if (fdis %in% c("GA", "GAMMA")){
 
       gini <- gini.gamma(sigma=sigma)
       theil <- theil.gamma(sigma=sigma)
-      atkinson <- print("The Atkinson index for this distribution is not already implemented")
+      atkinson <- NA_real_
 
     } else if (fdis %in% c("PARETO1o", "Pareto")){
 
@@ -146,15 +155,15 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
 
     } else if (fdis=="EXP"){
 
-      atkinson <- print("The Atkinson index for this distribution is not already implemented")
+      atkinson <- NA_real_
 
     } else if (fdis=="WEI"){
 
-      atkinson <- print("The Atkinson index for this distribution is not already implemented")
+      atkinson <- NA_real_
 
     } else if (fdis %in% c("GA", "GAMMA")){
 
-      atkinson <- print("The Atkinson index for this distribution is not already implemented")
+      atkinson <- NA_real_
 
     } else if (fdis %in% c("PARETO1o", "Pareto")){
 

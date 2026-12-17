@@ -78,6 +78,28 @@
 mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
                           cov1, cov2 = NULL, cov3 = NULL, cov4 = NULL, seed = 123) {
 
+  if (!inherits(est, "saegamlss") || is.null(est$input_var$fit) || is.null(est$input_var$Dis)) stop("'est' must be an object returned by est_saegamlss()")
+  if (!is.numeric(loop) || length(loop) != 1 || loop < 1) stop("'loop' must be a positive integer")
+  if (!is.list(l) || !all(sapply(l, is.function))) stop("'l' must contain the inverse link functions, e.g. c(identity, exp)")
+  if (length(l) < count_arguments(est$input_var$Dis) - 1) stop("'l' must contain one inverse link function for each parameter of the distribution")
+
+  n_pop <- nrow(est$input_var$origindata) + nrow(est$input_var$nonsample)
+  covs <- list(cov1, cov2, cov3, cov4)
+  fs <- list(est$input_var$f1, est$input_var$f2, est$input_var$f3, est$input_var$f4)
+  coefs <- list(est$input_var$fit$mu.coefficients, est$input_var$fit$sigma.coefficients,
+                est$input_var$fit$nu.coefficients, est$input_var$fit$tau.coefficients)
+
+  for (k in seq_len(count_arguments(est$input_var$Dis) - 1)) {
+
+    if (k > 1 && setequal(as.character(fs[[k]]), c("~", "y", "1"))) next
+
+    if (is.null(covs[[k]])) stop("'cov", k, "' is required since the corresponding parameter depends on covariates")
+
+    if (nrow(as.matrix(covs[[k]])) != n_pop) stop("'cov", k, "' must have one row for each population unit (sample and nonsample)")
+
+    if (ncol(as.matrix(covs[[k]])) != sum(!grepl("random\\(", names(coefs[[k]])))) stop("the number of columns of 'cov", k, "' must be equal to the number of fixed coefficients of the corresponding parameter")
+  }
+
   set.seed(seed)
 
 
