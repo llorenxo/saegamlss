@@ -60,13 +60,13 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
       theil <- theil.weibull(sigma=sigma)
       atkinson <- print("The Atkinson index for this distribution is not already implemented")
 
-    } else if (fdis=="GAMMA"){
+    } else if (fdis %in% c("GA", "GAMMA")){
 
       gini <- gini.gamma(sigma=sigma)
       theil <- theil.gamma(sigma=sigma)
       atkinson <- print("The Atkinson index for this distribution is not already implemented")
 
-    } else if (fdis=="Pareto"){
+    } else if (fdis %in% c("PARETO1o", "Pareto")){
 
       gini <- gini.pareto(sigma=sigma)
       theil <- theil.pareto(sigma=sigma)
@@ -94,11 +94,11 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
 
       gini <- gini.weibull(sigma=sigma)
 
-    } else if (fdis=="GAMMA"){
+    } else if (fdis %in% c("GA", "GAMMA")){
 
       gini <- gini.gamma(sigma=sigma)
 
-    } else if (fdis=="Pareto"){
+    } else if (fdis %in% c("PARETO1o", "Pareto")){
 
       gini <- gini.pareto(sigma=sigma)
 
@@ -123,11 +123,11 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
 
       theil <- theil.weibull(sigma=sigma)
 
-    } else if (fdis=="GAMMA"){
+    } else if (fdis %in% c("GA", "GAMMA")){
 
       theil <- theil.gamma(sigma=sigma)
 
-    } else if (fdis=="Pareto"){
+    } else if (fdis %in% c("PARETO1o", "Pareto")){
 
       theil <- theil.pareto(sigma=sigma)
 
@@ -152,11 +152,11 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
 
       atkinson <- print("The Atkinson index for this distribution is not already implemented")
 
-    } else if (fdis=="GAMMA"){
+    } else if (fdis %in% c("GA", "GAMMA")){
 
       atkinson <- print("The Atkinson index for this distribution is not already implemented")
 
-    } else if (fdis=="Pareto"){
+    } else if (fdis %in% c("PARETO1o", "Pareto")){
 
       atkinson <- atkinson.pareto(sigma=sigma, epsilon=epsilon)
     }
