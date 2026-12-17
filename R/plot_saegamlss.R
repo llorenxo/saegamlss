@@ -12,6 +12,11 @@
 #' @param compare.param The MSE of a second estimator to be compared for the self-defined parameter
 #' @param xlim A vector with the x-axis limits
 #' @param ylim A vector with the y-axis limits
+#' @param type The type of plot: "mse" (default) for the plots described above, "ci" for the confidence intervals of the estimates, "cv" for the coefficients of variation and "est" for the estimates. Types "ci", "cv" and "est" are available for objects returned by est_saegamlss() ("est" only), mse_saegamlss() and np_mse(); the areas are sorted by sample size
+#' @param direct Direct estimates to be compared, for type "ci", "cv" and "est": an object returned by direct_HT() or a data.frame with columns sa (area), est (estimate) and mse (variance). Default is NULL (no comparison)
+#' @param parameter The parameter to be plotted for type "ci", "cv" and "est", e.g. "Mean", "HCR", "Gini". Default is the first available
+#' @param level The confidence level for type "ci". Default is 0.95
+#' @param cv_threshold The CV (in percentage) shown as a dashed line for type "cv". Default is 16
 #' @param ... Additional parameters
 #'
 #' @return Return a plot for object of class "saegamlss"
@@ -55,6 +60,16 @@
 #'
 #' plot(est)
 #'
+#' dir <- direct_HT(y = "y", sa = "sa", pi = "pi", sample = s_data)
+#'
+#' est2 <- est_saegamlss(
+#'   sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip = "y",
+#'   sa = "sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
+#'   fdis = NO, R = 2, Dis = rNO, param = "mean"
+#' )
+#'
+#' plot(est2, type = "est", direct = dir)
+#'
 #'
 #'
 
@@ -66,7 +81,17 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
                                  compare.param = NULL,
                                  xlim = c(0, 100),
                                  ylim = c(0, 1),
+                                 type = "mse",
+                                 direct = NULL,
+                                 parameter = NULL,
+                                 level = 0.95,
+                                 cv_threshold = 16,
                                  ...){
+
+  if (length(type) != 1 || !type %in% c("mse", "ci", "cv", "est")) stop("'type' must be \"mse\", \"ci\", \"cv\" or \"est\"")
+
+  if (type != "mse") return(plot_compare(x, type = type, direct = direct, parameter = parameter,
+                                         level = level, cv_threshold = cv_threshold))
   if (inherits(x, "saegamlss_est")){
 
     plot(x$input_var$fit)
