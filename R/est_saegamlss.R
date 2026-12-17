@@ -121,18 +121,12 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
 
 
-    ranf <- gamlss::getSmo(gam1)$coef
-    sige <- gamlss::getSmo(gam1)$sige
-    sigb <- gamlss::getSmo(gam1)$sigb
-
 
     for (x in 1:R) {
 
       for (i in 1:D) {
 
         yns1 <- yns[yns$sa == areas[i], ]
-        lamb <- sigb / (sigb+sige/ni[i])
-        yns1$ys <- yns1$ys - rep(ranf[i], length(yns1$ys))+lamb*(rep(ranf[i], length(yns1$ys)))
         samp <- as.vector(Dis(Ni[i], mu = yns1$ys))
         sp <- sample[[y_name]][sample[[sa_name]] == areas[i]]
         samp1 <- c(samp, sp)
