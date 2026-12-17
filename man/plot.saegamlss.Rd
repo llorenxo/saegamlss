@@ -14,6 +14,11 @@
   compare.param = NULL,
   xlim = c(0, 100),
   ylim = c(0, 1),
+  type = "mse",
+  direct = NULL,
+  parameter = NULL,
+  level = 0.95,
+  cv_threshold = 16,
   ...
 )
 }
@@ -35,6 +40,16 @@
 \item{xlim}{A vector with the x-axis limits}
 
 \item{ylim}{A vector with the y-axis limits}
+
+\item{type}{The type of plot: "mse" (default) for the plots described above, "ci" for the confidence intervals of the estimates, "cv" for the coefficients of variation and "est" for the estimates. Types "ci", "cv" and "est" are available for objects returned by est_saegamlss() ("est" only), mse_saegamlss() and np_mse(); the areas are sorted by sample size}
+
+\item{direct}{Direct estimates to be compared, for type "ci", "cv" and "est": an object returned by direct_HT() or a data.frame with columns sa (area), est (estimate) and mse (variance). Default is NULL (no comparison)}
+
+\item{parameter}{The parameter to be plotted for type "ci", "cv" and "est", e.g. "Mean", "HCR", "Gini". Default is the first available}
+
+\item{level}{The confidence level for type "ci". Default is 0.95}
+
+\item{cv_threshold}{The CV (in percentage) shown as a dashed line for type "cv". Default is 16}
 
 \item{...}{Additional parameters}
 }
@@ -82,6 +97,16 @@ est <- est_saegamlss(
 )
 
 plot(est)
+
+dir <- direct_HT(y = "y", sa = "sa", pi = "pi", sample = s_data)
+
+est2 <- est_saegamlss(
+  sample = s_data, nonsample = subset(pop_data, !(id \%in\% s_data$id)), y_dip = "y",
+  sa = "sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
+  fdis = NO, R = 2, Dis = rNO, param = "mean"
+)
+
+plot(est2, type = "est", direct = dir)
 
 
 

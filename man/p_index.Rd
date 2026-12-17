@@ -5,7 +5,7 @@
 \title{Distribution based Gini, Theil and Atkinson index estimation}
 \usage{
 p_index(
-  mu,
+  mu = NULL,
   sigma = NULL,
   nu = NULL,
   tau = NULL,

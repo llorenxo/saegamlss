@@ -7,13 +7,14 @@
 mse_saegamlss(
   est,
   loop = 200,
-  l,
-  Iden = FALSE,
-  cov1,
+  l = NULL,
+  Iden = NULL,
+  cov1 = NULL,
   cov2 = NULL,
   cov3 = NULL,
   cov4 = NULL,
-  seed = 123
+  seed = 123,
+  verbose = TRUE
 )
 }
 \arguments{
@@ -21,19 +22,21 @@ mse_saegamlss(
 
 \item{loop}{Number of loop of bootstrap. Default is 200}
 
-\item{l}{A vector, of maximum length equal to 4, in which each space is a function (the inverse of the link-function) to be applied to the corresponding parameter, i.e. mu, sigma, nu and tau}
+\item{l}{NULL (default) or a list, of maximum length equal to 4, with the inverse link functions of mu, sigma, nu and tau, e.g. c(identity, exp). If NULL the inverse link functions are taken from the distribution used in est_saegamlss()}
 
-\item{Iden}{TRUE if the Identity link function is used for mu. Default is FALSE}
+\item{Iden}{NULL (default), TRUE or FALSE. If TRUE sigma is multiplied by the residual standard deviation of the random effect model, as a correction when the identity link is used for mu. If NULL it is TRUE when the link function of mu is the identity}
 
-\item{cov1}{A matrix or a data frame with covariates for the whole population used for mu. If an intercept is used the first columns have to be a vector of 1}
+\item{cov1}{NULL (default) or a matrix with the covariates of mu for the whole population (sample units first, then non-sampled units), with one column for each fixed coefficient, in the same order. If NULL it is built from the formula of mu}
 
-\item{cov2}{A matrix or a data frame with covariates for the whole population used for sigma. If an intercept is used the first columns have to be a vector of 1}
+\item{cov2}{NULL (default) or a matrix with the covariates of sigma, as for cov1}
 
-\item{cov3}{A matrix or a data frame with covariates for the whole population used for nu. If an intercept is used the first columns have to be a vector of 1}
+\item{cov3}{NULL (default) or a matrix with the covariates of nu, as for cov1}
 
-\item{cov4}{A matrix or a data frame with covariates for the whole population used for tau. If an intercept is used the first columns have to be a vector of 1}
+\item{cov4}{NULL (default) or a matrix with the covariates of tau, as for cov1}
 
 \item{seed}{The seed. Default is 123}
+
+\item{verbose}{If TRUE (default) a progress bar is shown in interactive sessions}
 }
 \value{
 an object of class "saegamlss" containing the MSE of the estimated parameter for each area
@@ -50,28 +53,14 @@ Compute the parametric bootstrap MSE for the estimation of the mean and the HCR 
 
 
 est <- est_saegamlss(
-  sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
+  sample = s_data, nonsample = subset(pop_data, !(id \%in\% s_data$id)), y_dip="y",
   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
   Dis = rNO,  param = "mean",
   tau.fix = NULL, nu.fix = NULL
 )
 
-data <- rbind(est$input_var$origindata  \%>\%
-              dplyr::select( dplyr::all_of(colnames(est$input_var$nonsample))),
-              est$input_var$nonsample
-               )
-
-x <- data.frame(rep(1, nrow(data)), "x1" = data$x1,
-                "x2" = data$x2)
-
-
-MSE <- mse_saegamlss(
-  est = est, loop = 2,
-  l = c(identity, exp), Iden = TRUE,
-  cov1 = x[,1:2], cov2 = x[,c(1,3)], cov3 = NULL,
-  cov4 = NULL, seed = 124
-)
+MSE <- mse_saegamlss(est = est, loop = 2, seed = 124)
 
 MSE$est_mse
 
@@ -79,7 +68,7 @@ MSE$est_mse
 #MSE for a self-defined parameter
 
 est <- est_saegamlss(
-  sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip = "y",
+  sample = s_data, nonsample = subset(pop_data, !(id \%in\% s_data$id)), y_dip = "y",
   sa = "sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
   Dis = rNO, param = function(x) (mean(x^2)),
@@ -87,12 +76,7 @@ est <- est_saegamlss(
  )
 
 
-MSE <- mse_saegamlss(
-  est = est, loop = 2,
-  l = c(identity, exp), Iden = TRUE,
-  cov1 = x[,1:2], cov2 = x[,c(1,3)], cov3 = NULL,
-  cov4 = NULL
-)
+MSE <- mse_saegamlss(est = est, loop = 2)
 
 
 MSE$est_mse

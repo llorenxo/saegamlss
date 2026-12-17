@@ -4,7 +4,7 @@
 \alias{np_mse}
 \title{Non-parametric MSE for simplified SAE-GAMLSS}
 \usage{
-np_mse(est, ncomp, R = 200)
+np_mse(est, ncomp, R = 200, verbose = TRUE)
 }
 \arguments{
 \item{est}{An object of class "saegamlss" obtained with \code{sa_p_index}}
@@ -12,6 +12,8 @@ np_mse(est, ncomp, R = 200)
 \item{ncomp}{The number of components of each household}
 
 \item{R}{The number of loops to be performed. Default is 200}
+
+\item{verbose}{If TRUE (default) a progress bar is shown in interactive sessions}
 }
 \value{
 An object of class "saegamlss" containing the values of the MSE for each area and for each index

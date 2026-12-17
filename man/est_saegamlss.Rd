@@ -20,7 +20,8 @@ est_saegamlss(
   tau.fix = NULL,
   nu.fix = NULL,
   z = NULL,
-  seed = 123
+  seed = 123,
+  verbose = TRUE
 )
 }
 \arguments{
@@ -55,6 +56,8 @@ est_saegamlss(
 \item{z}{The Poverty line. Default is equal to 0.6 of the dependent variable}
 
 \item{seed}{The seed. Default is 123}
+
+\item{verbose}{If TRUE (default) a progress bar is shown in interactive sessions}
 }
 \value{
 an object of class "saegamlss" which contains two list. The first list, named est has:
@@ -88,7 +91,7 @@ With "object"$input_var$fit is possible to use all the classical function used b
 ##################
 
 est <- est_saegamlss(
-  sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
+  sample = s_data, nonsample = subset(pop_data, !(id \%in\% s_data$id)), y_dip="y",
   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
   Dis = rNO, param = "both",
@@ -100,7 +103,7 @@ est$estimates
 # Defining a new parameter to be estimated
 
 est <- est_saegamlss(
-  sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
+  sample = s_data, nonsample = subset(pop_data, !(id \%in\% s_data$id)), y_dip="y",
   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
   Dis = rNO, param = function(x) (mean(x^2)),

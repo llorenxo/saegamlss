@@ -20,19 +20,23 @@ export(xtable)
 import(dplyr)
 import(gamlss)
 import(splitstackshape)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,ggplot)
+importFrom(ggplot2,
+  aes,
+  geom_line,
+  ggplot
+)
 importFrom(mase,horvitzThompson)
 importFrom(methods,new)
 importFrom(nlme,ranef)
 importFrom(purrr,pluck)
-importFrom(stats,cor)
-importFrom(stats,density)
-importFrom(stats,fitted)
-importFrom(stats,median)
-importFrom(stats,na.omit)
-importFrom(stats,rnorm)
-importFrom(stats,setNames)
+importFrom(stats,
+  cor,
+  density,
+  fitted,
+  median,
+  na.omit,
+  rnorm,
+  setNames
+)
 importFrom(tidyr,pivot_longer)
 importFrom(xtable,xtable)

@@ -12,10 +12,11 @@ m_selection(
   ndis = 3,
   R = 200,
   k = 7,
-  type = NULL,
+  type = "B",
   fix_dis = NULL,
   supp = TRUE,
-  seed = 123
+  seed = 123,
+  verbose = TRUE
 )
 }
 \arguments{
@@ -40,6 +41,8 @@ m_selection(
 \item{supp}{Suppress the warning in the three step. Default is TRUE}
 
 \item{seed}{The seed. Default is 123}
+
+\item{verbose}{If TRUE (default) a progress bar of the cross-validation is shown in interactive sessions and failed fits are reported}
 }
 \value{
 An object of class "saegamlss", named results, with the results of each steps and the GAIC of all the tested distributions at step 1.

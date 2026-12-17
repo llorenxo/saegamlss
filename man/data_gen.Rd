@@ -26,7 +26,8 @@ data_gen(
   costh = NULL,
   id = NULL,
   M = NULL,
-  seed = 123
+  seed = 123,
+  verbose = TRUE
 )
 }
 \arguments{
@@ -73,6 +74,8 @@ data_gen(
 \item{M}{Number of replicates. Default is 1}
 
 \item{seed}{The seed. Default is 123}
+
+\item{verbose}{If TRUE (default) a progress bar is shown in interactive sessions}
 }
 \value{
 An object of class "saegamlss" of length M. Each element of this list is a data frame that has: the dependent variable y, a set of fixed covariates, the small area column (sa) and the id column (id)

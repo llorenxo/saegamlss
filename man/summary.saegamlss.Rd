@@ -78,18 +78,6 @@ est <- est_saegamlss(
   R = 2, Dis = rNO, param = "mean",
   tau.fix = NULL, nu.fix = NULL
 )
-#
-# covariates
-#
-x <- data.frame(rep(1, nrow(data)), "x1" = data$mu_x1)
-#
-# compute the MSE
-#
-MSE <- mse_saegamlss(
-  est = est, loop = 2,
-  l = c(identity), Iden = TRUE,
-  cov1 = x, cov2 = NULL, cov3 = NULL,
-  cov4 = NULL
-)
+MSE <- mse_saegamlss(est = est, loop = 2)
 summary(MSE)
 }

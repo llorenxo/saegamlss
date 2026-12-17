@@ -4,15 +4,25 @@
 \name{saegamlss-package}
 \alias{saegamlss}
 \alias{saegamlss-package}
-\title{saegamlss: Unit-Level small area estimation using Generalized Additive Models for Location, Scale and Shape}
+\title{saegamlss: Unit-Level Small Area Estimation using Generalized Additive Models for Location, Scale and Shape}
 \description{
-A set of functions to estimate Small Area Unit Level based on Generalized Additive Models for Location, Scale and Shape. Include functions for mean squared error estimation.
+Unit-level small area estimation based on Generalized Additive Models for Location, Scale and Shape (GAMLSS), with area-specific random effects for each distribution parameter. The package implements model selection, Monte Carlo estimation of means, poverty rates and user-defined parameters with parametric bootstrap mean squared error (Mori and Ferrante, 2025, \doi{10.1093/jssam/smae038}), and closed-form estimation of Gini, Theil and Atkinson inequality indices without covariates with non-parametric bootstrap mean squared error (Mori and Ferrante, 2025, \doi{10.1093/jrsssa/qnaf141}).
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://github.com/llorenxo/saegamlss}
   \item Report bugs at \url{https://github.com/llorenxo/saegamlss/issues}
+}
+
+}
+\author{
+\strong{Maintainer}: Lorenzo Mori \email{lorenzo.mori7@unibo.it}
+
+Authors:
+\itemize{
+  \item Lorenzo Mori \email{lorenzo.mori7@unibo.it}
+  \item Maria Rosaria Ferrante
 }
 
 }
