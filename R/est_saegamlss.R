@@ -333,7 +333,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
 
   input_var <- list("y" = y_dip, "sa" = sa_name,
-                    "fit" = gam1, "f1" = f1, "f2" = f2, "f3" = f3, "f4" = f4, "fdis" = fdis, "Dis" = Dis,
+                    "fit" = gam1, "f1" = f1, "f2" = f2, "f3" = f3, "f4" = f4, "fdis" = fdis, "Dis" = Dis, "fdis_expr" = substitute(fdis),
                     "nRS" = 100, "nCG" = 100, "R" = R, "D" = D, "Ni" = Ni, "ni" = ni,
                     "nu.fix" = nu.fix, "tau.fix" = tau.fix, "param" = param, "origindata" = sample, "z" = z,
                     "nonsample" = nonsample

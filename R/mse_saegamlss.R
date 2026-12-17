@@ -325,14 +325,16 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
 
     s <- as.data.frame(data[id_boot, ])
     ns <- subset(data, !(data$id %in% s$id))
-    estMSE <- est_saegamlss(
+    fam_expr <- if (!is.null(est$input_var$fdis_expr)) est$input_var$fdis_expr else est$input_var$fdis
+
+    estMSE <- eval(bquote(est_saegamlss(
       sample = s, nonsample = ns, y_dip = "ys",
       sa = est$input_var$sa,
       f1 = replace_term(est$input_var$f1, quote(y), quote(ys)),
       f2 = replace_term(est$input_var$f2, quote(y), quote(ys)),
       f3 = replace_term(est$input_var$f3, quote(y), quote(ys)),
       f4 = replace_term(est$input_var$f4, quote(y), quote(ys)),
-      fdis = est$input_var$fdis,
+      fdis = .(fam_expr),
       R = est$input_var$R,
       Dis = est$input_var$Dis,
       param = est$input_var$param,
@@ -340,7 +342,7 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
       nu.fix = est$input_var$nu.fix,
       z = as.numeric(est$input_var$z),
       seed = sample.int(.Machine$integer.max, 1)
-    )
+    )))
 
     dif1 <- rep(0, D)
     dif2 <- rep(0, D)
