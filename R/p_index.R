@@ -39,6 +39,8 @@ p_index  <- function (mu = NULL, sigma = NULL, nu = NULL,
   if (fdis == "GB2" && (is.null(nu) || is.null(tau))) stop("'nu' and 'tau' are required for the GB2 distribution")
   if (fdis == "GB2" && index %in% c("all", "Atkinson") && is.null(mu)) stop("'mu' is required for the Atkinson index of the GB2 distribution")
   if (!is.null(sigma) && any(sigma <= 0)) stop("'sigma' must be positive")
+  if (fdis == "GB2" && any(tau <= 1/sigma)) stop("the inequality indices of the GB2 distribution require 'tau' greater than 1/'sigma'")
+  if (fdis == "GB2" && index %in% c("all", "Atkinson") && (any(nu + (1 - epsilon)/sigma <= 0) || any(tau - (1 - epsilon)/sigma <= 0))) stop("the Atkinson index of the GB2 distribution is not defined for this value of 'epsilon'")
   if (fdis %in% c("PARETO1o", "Pareto") && any(sigma <= 1)) stop("the inequality indices of the Pareto distribution require 'sigma' greater than 1")
   if (index == "Atkinson" && fdis %in% c("EXP", "WEI", "GA", "GAMMA")) stop("the Atkinson index is not implemented for the ", fdis, " distribution")
 
@@ -55,7 +57,7 @@ p_index  <- function (mu = NULL, sigma = NULL, nu = NULL,
 
       gini <- GB2::gini.gb2(shape1=sigma, shape2=nu, shape3=tau)
       theil <- theil.gb2(mu=mu, sigma=sigma, nu=nu, tau=tau)
-      atkinson  <- acid::atkinson.GB2(p=nu, a=sigma, b=mu, q=tau,epsilon = epsilon )
+      atkinson  <- atkinson.gb2(mu=mu, sigma=sigma, nu=nu, tau=tau, epsilon=epsilon)
 
     }  else if (fdis=="EXP"){
 
@@ -151,7 +153,7 @@ p_index  <- function (mu = NULL, sigma = NULL, nu = NULL,
 
     } else if (fdis=="GB2"){
 
-      atkinson <- acid::atkinson.GB2(p=nu, a=sigma, b=mu, q=tau,epsilon = epsilon )
+      atkinson <- atkinson.gb2(mu=mu, sigma=sigma, nu=nu, tau=tau, epsilon=epsilon)
 
     } else if (fdis=="EXP"){
 

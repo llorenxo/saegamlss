@@ -24,7 +24,6 @@ Imports:
     utils,
     pracma,
     GB2,
-    acid,
     methods,
     tidyr,
     ggplot2, 
