@@ -1,7 +1,7 @@
-#' Create Export Tables
+#' Create export tables
 #'
 #' @description
-#' Create Export Tables for object of class "saegamlss"
+#' Method of \code{xtable()} for objects of class "saegamlss". The results are transformed with \code{as.data.frame()} and returned as an xtable, to be printed in LaTeX or HTML
 #'
 #' @importFrom xtable xtable
 #' @param x An R object of class "saegamlss"
@@ -23,13 +23,15 @@
 #'                    sa = "sa", fdis = "LOGNO",
 #'                    sigma.f = TRUE, index = "all")
 #'
-#' xtable_saegamlss(x = est)
+#' xtable(est)
+#'
+#' print(xtable(est, digits = 3), type = "html", include.rownames = FALSE)
 #'
 
-xtable_saegamlss <- function(x, caption = NULL, label = NULL, align = NULL, digits = NULL,
+xtable.saegamlss <- function(x, caption = NULL, label = NULL, align = NULL, digits = NULL,
                              display = NULL, auto = FALSE, ...){
 
-  y <- as.data.frame.saegamlss(x)
+  y <- as.data.frame(x)
 
   xtab <- xtable::xtable(x = y, caption = caption, label = label, align = align,
                          digits = digits, display = display, auto = auto)
