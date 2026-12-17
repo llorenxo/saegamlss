@@ -25,11 +25,11 @@
 ranef.saegamlss <- function (object, parameters = c("mu", "sigma", "nu", "tau"), ...) {
 
 
-  if (names(object[1])=="dataset 1"){
+  if (inherits(object, "saegamlss_pop")){
 
     print("Population generated with data_gen(): no random effects estimated")
 
-  } else if (names(object[1])=="step1"){
+  } else if (inherits(object, "saegamlss_selection")){
 
 
     d = object$sample %>% dplyr::select(gsub(".*random\\(([^)]+)\\).*", "\\1",
@@ -62,9 +62,7 @@ ranef.saegamlss <- function (object, parameters = c("mu", "sigma", "nu", "tau"),
     return (ran_eff = data)
 
 
-  } else if (names(object[[1]][1])=="P_Gini" |
-             names(object[[1]][1])=="P_Theil" |
-             names(object[[1]][1])=="P_Atkinson"){
+  } else if (inherits(object, "saegamlss_pindex")){
 
   print("Parametric inequality indices obtained with p_index(): no random effects estimated")
 

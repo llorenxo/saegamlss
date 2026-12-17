@@ -179,7 +179,7 @@ sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  s
     input_var$sa_names = sa_names
     result$input_var <- input_var
 
-    attr(result, "class") <- "saegamlss"
+    attr(result, "class") <- c("saegamlss_index", "saegamlss")
      return(result)
 }
 

@@ -26,15 +26,13 @@
 
 as.data.frame.saegamlss <- function(x, row.names = NULL, optional = FALSE, n = 1, ...){
 
-  if (names(x[1])=="estimates"){
+  if (inherits(x, "saegamlss_est")){
 
    data <- data.frame("sa" = rownames(x$estimates) %>% as.factor())
 
    data <- as.data.frame(x = x$estimates, row.names = row.names, optional = optional)
 
-  } else if (names(x[1])=="Gini" |
-             names(x[1])=="Theil" |
-             names(x[1])=="Atkinson"){
+  } else if (inherits(x, "saegamlss_index")){
 
 
   data <- data.frame("sa" = names(x[[1]]) %>% as.factor())
@@ -48,25 +46,21 @@ as.data.frame.saegamlss <- function(x, row.names = NULL, optional = FALSE, n = 1
 
   data <- as.data.frame(x = data, row.names = row.names, optional = optional)
 
-  }   else if ("Gini.MSE" %in% names(x[[1]]) |
-               "Theil.MSE" %in% names(x[[1]])|
-               "Atkinson.MSE" %in% names(x[[1]])){
+  }   else if (inherits(x, "saegamlss_index_mse")){
 
     data <- data.frame("sa" = rownames(x$est_mse) %>% as.factor(),
                        x$est_mse)
 
     data <- as.data.frame(x = data, row.names = row.names, optional = optional)
 
-  } else if (names(x[1])=="step1") {
+  } else if (inherits(x, "saegamlss_selection")) {
 
     data <- data.frame(x$step3)
 
     data <- as.data.frame(x = data, row.names = row.names, optional = optional)
 
 
-  } else if (names(x[[1]][1])=="P_Gini" |
-             names(x[[1]][1])=="P_Theil" |
-             names(x[[1]][1])=="P_Atkinson"){
+  } else if (inherits(x, "saegamlss_pindex")){
 
     data <- data.frame("c"=1)
 
@@ -81,10 +75,15 @@ as.data.frame.saegamlss <- function(x, row.names = NULL, optional = FALSE, n = 1
     data <- as.data.frame(x = data, row.names = row.names, optional = optional)
 
 
-  } else if (names(x[1])=="dataset 1") {
+  } else if (inherits(x, "saegamlss_pop")) {
 
     data <- as.data.frame(x = x[[n]], row.names = row.names, optional = optional)
 
+
+  } else if (inherits(x, "saegamlss_direct")) {
+
+    data <- data.frame("sa" = rownames(x$results_HT), x$results_HT)
+    data <- as.data.frame(x = data, row.names = row.names, optional = optional)
 
   } else {
 

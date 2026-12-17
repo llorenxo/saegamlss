@@ -191,7 +191,7 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
 
   }
 
-  attr(index, "class") <- "saegamlss"
+  attr(index, "class") <- c("saegamlss_pindex", "saegamlss")
 
   return(index)
 

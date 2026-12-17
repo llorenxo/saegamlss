@@ -87,7 +87,7 @@ direct_HT <- function(sample, y, sa, pi, pi2 = NULL, N = NULL, var_est = TRUE, v
 
   results = list("results_HT" = results, "type" = var_method, "B" = B)
 
-  attr(results, "class") <- "saegamlss"
+  attr(results, "class") <- c("saegamlss_direct", "saegamlss")
 
   return(results)
 

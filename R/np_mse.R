@@ -238,7 +238,7 @@ for (t2 in 1:R){
 
 
 
-  attr(result, "class") <- "saegamlss"
+  attr(result, "class") <- c("saegamlss_index_mse", "saegamlss")
   return(result)
 
 }

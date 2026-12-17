@@ -279,7 +279,7 @@ data_gen <- function(Ni, D, k, b1, x1, b2 = NULL, x2 = NULL, b3 = NULL, x3 = NUL
     names(list.data)[i] <- paste("dataset", i)
   }
 
-  attr(list.data, "class") <- "saegamlss"
+  attr(list.data, "class") <- c("saegamlss_pop", "saegamlss")
 
   return(list.data)
 }

@@ -429,7 +429,7 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
   #rm(fdis, envir = .GlobalEnv)
   result <- list("est_mse" = est_mse, "estimates" = est$estimates, "replicates"=loop,
                  "input_var" = est$input_var)
-  attr(result, "class") <- "saegamlss"
+  attr(result, "class") <- c("saegamlss_mse", "saegamlss")
 
   return(result)
 }

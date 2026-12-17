@@ -341,7 +341,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
   result <- list("estimates" = estim, "input_var" = input_var)
 
-  attr(result, "class") <- "saegamlss"
+  attr(result, "class") <- c("saegamlss_est", "saegamlss")
 
   return(result)
 }

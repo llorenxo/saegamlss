@@ -85,7 +85,7 @@
 
 summary.saegamlss <- function(object, ...){
 
-  if (names(object[1])=="estimates"){
+  if (inherits(object, "saegamlss_est")){
 
     summary(object$input_var$fit)
 
@@ -123,9 +123,7 @@ summary.saegamlss <- function(object, ...){
 
         }
 
-  } else if (names(object[1])=="Gini" |
-             names(object[1])=="Theil" |
-             names(object[1])=="Atkinson"){
+  } else if (inherits(object, "saegamlss_index")){
 
     summary(object$input_var$fit)
 
@@ -168,14 +166,12 @@ summary.saegamlss <- function(object, ...){
 
         }, "\n\n")
 
-  }   else if ("Gini.MSE" %in% names(object[[1]]) |
-               "Theil.MSE" %in% names(object[[1]])|
-               "Atkinson.MSE" %in% names(object[[1]])){
+  }   else if (inherits(object, "saegamlss_index_mse")){
     cat("Summary of estimated MSE: \n\n")
 
     print( summary(object$est_mse) )
 
-  } else if (names(object[1])=="step1") {
+  } else if (inherits(object, "saegamlss_selection")) {
 
     cat("\n\n",
         "Step 1 distribution selection:\n\n",
@@ -211,9 +207,7 @@ summary.saegamlss <- function(object, ...){
         "Step 3 k-fold cross-validation: \n\n")
     object$step3
 
-  } else if (names(object[[1]][1])=="P_Gini" |
-             names(object[[1]][1])=="P_Theil" |
-             names(object[[1]][1])=="P_Atkinson"){
+  } else if (inherits(object, "saegamlss_pindex")){
 
     cat("Assumed distribution: \n\n")
 
@@ -255,7 +249,7 @@ summary.saegamlss <- function(object, ...){
     }
 
 
-  } else if (names(object[1])=="dataset 1") {
+  } else if (inherits(object, "saegamlss_pop")) {
     cat("\n\n")
     for (i in 1:length(object)) {
       print(paste("summary of population",i))

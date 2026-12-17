@@ -67,19 +67,15 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
                                  xlim = c(0, 100),
                                  ylim = c(0, 1),
                                  ...){
-  if (names(x[1])=="estimates"){
+  if (inherits(x, "saegamlss_est")){
 
     plot(x$input_var$fit)
 
-  } else if (names(x[1])=="Gini" |
-             names(x[1])=="Theil" |
-             names(x[1])=="Atkinson"){
+  } else if (inherits(x, "saegamlss_index")){
 
     plot(x$input_var$fit)
 
-  } else if ("Gini.MSE" %in% names(x[[1]]) |
-             "Theil.MSE" %in% names(x[[1]])|
-             "Atkinson.MSE" %in% names(x[[1]])) {
+  } else if (inherits(x, "saegamlss_index_mse")) {
 
   if (is.null(compare.Gini) & "Gini.MSE" %in% names(x[[1]]) ) stop("an MSE to be compared is required")
   if (is.null(compare.Theil) & "Theil.MSE" %in% names(x[[1]]) ) stop("an MSE to be compared is required")
@@ -126,7 +122,7 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
   ggplot2::ggplot(data,  ggplot2::aes(x= sa, y = Value, group = Estimator, color=Estimator)) +
   ggplot2::geom_line()
 
-  } else if (names(x[1])=="step1"){
+  } else if (inherits(x, "saegamlss_selection")){
 
     family <- as.character(x$step1[1])
 
@@ -135,7 +131,7 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
     gamlss::histDist(y, family = family, data = x$sample, ylim = ylim,
                      xlim = xlim)
 
-  } else if (names(x[1])=="dataset 1"){
+  } else if (inherits(x, "saegamlss_pop")){
 
     for (i in 1:min(length(x), 5)) {
 
@@ -178,9 +174,7 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
     if (length(x)>5) print(paste("Omitted", length(x)-5, "populations"))
 
 
-  } else if (names(x[[1]][1])=="P_Gini" |
-             names(x[[1]][1])=="P_Theil" |
-             names(x[[1]][1])=="P_Atkinson"){
+  } else if (inherits(x, "saegamlss_pindex")){
 
     gamlss::pdf.plot(family = x$dist$fdis , min = xlim[1], max = xlim[2],
                      mu = x$dist$mu, sigma = x$dist$sigma,

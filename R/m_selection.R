@@ -252,7 +252,7 @@ m_selection <- function(sample, y, f_cov, kp = 2,
               "step3"=step3, "GAIC values"=res_step1,
                "sample"=s_data, "y"=y, "add_res"= list("res_step1" = res_step1 ,"dist_step2" = dist_step2))
 
-  attr(results, "class") <- "saegamlss"
+  attr(results, "class") <- c("saegamlss_selection", "saegamlss")
 
   return(results)
 }
