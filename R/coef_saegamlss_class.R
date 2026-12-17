@@ -20,7 +20,7 @@
 #' coef(object = index_est, parameters = c("mu", "sigma"))
 #'
 #' est <- est_saegamlss(
-#'   sample = s_data, nonsample = pop_data, y_dip="y",
+#'   sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
 #'   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
 #'   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
 #'   Dis = rNO, param = "both",

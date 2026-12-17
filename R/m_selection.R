@@ -53,9 +53,11 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
   set.seed(seed)
 
-  sel2 <- NULL
+  if(isTRUE(supp)) {
 
-  if(isTRUE(supp)) options(warn=-1)
+    old_opt <- options(warn=-1)
+    on.exit(options(old_opt))
+  }
 
   y = sample[[y]]
 
@@ -75,11 +77,9 @@ m_selection <- function(sample, y, f_cov, kp = 2,
   dist_step2 <- list()
   for (j in 1:length(sel)) {
 
-    sel2 <<- sel[[j]]
+    if ( identical(type, "B") ){
 
-    if ( type=="B" ){
-
-    mod0 <- gamlss::gamlss(y~1, data=s_data, family=sel2)
+    mod0 <- eval(bquote(gamlss::gamlss(y~1, data=s_data, family=.(sel[[j]]))))
 
     a <- gamlss::stepGAICAll.B(mod0,
                                scope=list(lower=y~1,upper=f_cov))
@@ -126,7 +126,7 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
     } else {
 
-      mod0 <- gamlss::gamlss(y ~1 , data=s_data , family=sel2)
+      mod0 <- eval(bquote(gamlss::gamlss(y ~1 , data=s_data , family=.(sel[[j]]))))
 
       a <- gamlss::stepGAICAll.B(mod0,
                                  scope=list(lower=y~1,upper=f_cov))
@@ -225,8 +225,6 @@ m_selection <- function(sample, y, f_cov, kp = 2,
   rownames(step3) <- NULL
 
   step3$Dist <- as.vector(sel)
-
-  rm(sel2, envir = .GlobalEnv)
 
   names(select_v)=sel
 

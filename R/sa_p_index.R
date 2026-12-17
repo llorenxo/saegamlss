@@ -53,7 +53,7 @@ sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  s
                      )
 
   sa <- sample[[sa]] %>% as.factor()
-  sa_names <- unique(sa)
+  sa_names <- levels(sa)
   y <- sample[[y]]
   f1 <- y ~1 + random(sa)
   f2 <- f3 <- f4 <- y ~1
@@ -64,7 +64,7 @@ sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  s
 
   if (is.null(w))  {
 
-    sample <- sample %>% mutate(w = rep(1:nrow(sample)))
+    sample <- sample %>% mutate(w = rep(1, nrow(sample)))
 
   } else {
 
@@ -86,11 +86,11 @@ sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  s
 
 
 
-   l_sa <- length(sample %>% dplyr::distinct(sa) %>% dplyr::pull())
+   l_sa <- length(sa_names)
    gini_gamlss <- array()
    theil_gamlss <- array()
    atkinson_gamlss <- array()
-   est_gamlss <- data.frame("sa"=sample %>% dplyr::distinct(sa) %>% dplyr::pull(),
+   est_gamlss <- data.frame("sa"=sa_names,
                             "mu_est"=rep(NA_integer_, l_sa),
                             "sigma_est"=rep(NA_integer_, l_sa),
                             "nu_est"=rep(NA_integer_, l_sa),
@@ -101,7 +101,7 @@ sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  s
 
       con = con + 1
 
-      a <- subset(sample, sa==i)
+      a <- sample[sa == i, ]
 
       if (index == "all" | index =="Gini"){
 

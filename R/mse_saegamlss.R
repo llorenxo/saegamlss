@@ -24,7 +24,7 @@
 #'
 #'
 #' est <- est_saegamlss(
-#'   sample = s_data, nonsample = pop_data, y_dip="y",
+#'   sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
 #'   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
 #'   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
 #'   Dis = rNO,  param = "mean",
@@ -53,7 +53,7 @@
 #' #MSE for a self-defined parameter
 #'
 #' est <- est_saegamlss(
-#'   sample = s_data, nonsample = pop_data, y_dip = "y",
+#'   sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip = "y",
 #'   sa = "sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
 #'   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
 #'   Dis = rNO, param = function(x) (mean(x^2)),
@@ -90,7 +90,6 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
 
   sa <- est$input_var$sa
   n_sa <-  levels (est$input_var$origindata[[sa]])
-  samplesize <- est$input_var$origindata %>% dplyr::count( sa )%>% dplyr::pull()/ sum(est$input_var$Ni)
   D <- est$input_var$D
   Dis <- est$input_var$Dis
   Ni <- est$input_var$Ni
@@ -154,10 +153,12 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
 
     ################### Error
 
-    sm <- rep(u1, Ni2)
-    ss <- rep(u2, Ni2)
-    sn <- rep(u3, Ni2)
-    st <- rep(u4, Ni2)
+    area_id <- as.integer(factor(data[[sa]], levels = n_sa))
+
+    sm <- u1[area_id]
+    ss <- u2[area_id]
+    sn <- u3[area_id]
+    st <- u4[area_id]
 
 
 
@@ -286,18 +287,22 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
     }
 
     data$ys <- as.vector(ys1) # add dataset
-    media_boot1 <- data.frame("sa" = c(1:D), "ysm" = as.vector(by(data$ys, data$sa, mean)))
-    media_boot2 <- data.frame("sa" = c(1:D), "ysm" = as.vector(by(data$ys, data$sa, povinc)))
-    if (is.function(est$input_var$param)) media_boot3 <- data.frame("sa" = c(1:D), "ysm" = as.vector(by(data$ys, data$sa, est$input_var$param)))
+    sa_f <- factor(data[[sa]], levels = n_sa)
+    media_boot1 <- data.frame("sa" = c(1:D), "ysm" = as.vector(by(data$ys, sa_f, mean)))
+    media_boot2 <- data.frame("sa" = c(1:D), "ysm" = as.vector(by(data$ys, sa_f, povinc, z = est$input_var$z)))
+    if (is.function(est$input_var$param)) media_boot3 <- data.frame("sa" = c(1:D), "ysm" = as.vector(by(data$ys, sa_f, est$input_var$param)))
 
 
     data <- subset(data, select = which(!duplicated(names(data))))
-    sample_boot <- splitstackshape::stratified(data, "sa", samplesize)
+    id_boot <- unlist(lapply(1:D, function(d) {
+      rows <- which(data[[sa]] == n_sa[d])
+      rows[sample.int(length(rows), est$input_var$ni[d])]
+    }))
 
-    s <- as.data.frame(sample_boot)
+    s <- as.data.frame(data[id_boot, ])
     ns <- subset(data, !(data$id %in% s$id))
     estMSE <- est_saegamlss(
-      sample = s, nonsample = ns, y_dip=est$input_var$y,
+      sample = s, nonsample = ns, y_dip = "ys",
       sa = est$input_var$sa,
       f1 = replace_term(est$input_var$f1, quote(y), quote(ys)),
       f2 = replace_term(est$input_var$f2, quote(y), quote(ys)),
@@ -307,9 +312,10 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
       R = est$input_var$R,
       Dis = est$input_var$Dis,
       param = est$input_var$param,
-      tau.fix = as.numeric(est$input_var$tau.fix),
-      nu.fix = as.numeric(est$input_var$nu.fix),
-      z = as.numeric(est$input_var$z)
+      tau.fix = est$input_var$tau.fix,
+      nu.fix = est$input_var$nu.fix,
+      z = as.numeric(est$input_var$z),
+      seed = sample.int(.Machine$integer.max, 1)
     )
 
     dif1 <- rep(0, D)
@@ -329,7 +335,7 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
 
     }
 
-    if (gam$iter < max(est$input_var$nRS,est$input_var$nCG)) {
+    if (estMSE$input_var$fit$iter < max(est$input_var$nRS,est$input_var$nCG)) {
       for (h in 1:D) {
         MSE[h] <- dif1[h] + MSE[h]
         mse[h] <- dif2[h] + mse[h]

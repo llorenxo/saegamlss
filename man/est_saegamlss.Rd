@@ -70,7 +70,7 @@ an object of class "saegamlss" which contains two list. The first list, named es
  f4 a formula object used for fitting a model to the tau parameter
  R the number of loop used to obtain the monte-carlo estimation
  D the number of area
- Ni 1xD vector containing the number of units (in population) for each area
+ Ni 1xD vector containing the number of non-sampled units for each area
  originaldata The dataset of sampled-units
  fids The distribution used for the estimation
  z The poverty line
@@ -88,7 +88,7 @@ With "object"$input_var$fit is possible to use all the classical function used b
 ##################
 
 est <- est_saegamlss(
-  sample = s_data, nonsample = pop_data, y_dip="y",
+  sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
   Dis = rNO, param = "both",
@@ -100,7 +100,7 @@ est$estimates
 # Defining a new parameter to be estimated
 
 est <- est_saegamlss(
-  sample = s_data, nonsample = pop_data, y_dip="y",
+  sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
   Dis = rNO, param = function(x) (mean(x^2)),

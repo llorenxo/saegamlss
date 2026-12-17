@@ -49,15 +49,22 @@ np_mse <- function(est, ncomp,  R = 200){
   if(isTRUE(est$input_var$nu.f))f3 <- f1
   if(isTRUE(est$input_var$tau.f))f4 <- f1
 
-  if (is.null(est$input_var$w)) data <- data %>% mutate(w = rep(1:nrow(data)))
+  if (is.null(est$input_var$w)) {
+
+    w <- rep(1, nrow(data))
+
+  } else {
+
+    w <- data[[est$input_var$w]]
+  }
 
 
 
-  s2 <- data %>% dplyr::select("y", "sa", "ncomp", "w")
+  s2 <- data.frame("y" = data[[y]], "sa" = as.factor(data[[sa]]), "ncomp" = ncomp, "w" = w)
 
   s2$id <- c(1:nrow(s2))
 
-  l_sa <- length(data %>% dplyr::distinct(sa) %>% dplyr::pull())
+  l_sa <- length(sa_names)
 
 
   dif3 <- rep(0, l_sa)
@@ -87,13 +94,7 @@ for (t2 in 1:R){
 
       }
 
-    for (j in 1:nrow(s_b_sa)){
-
-      s_b_sa [[j,5]] <- s_b_sa[[j,5]] * nrow(s_b_sa1) / nrow(s_b_sa) * rep(as.vector(table(s_b_sa$id)),
-                                                                 as.vector(table(s_b_sa$id)))[j]
-    }
-
-    s_b_sa$w < -s_b_sa$w * sum(s_b_sa1$w) / sum(s_b_sa$w)
+    s_b_sa$w <- s_b_sa$w * sum(s_b_sa1$w) / sum(s_b_sa$w)
 
     s_b<-rbind(s_b, s_b_sa)
 
@@ -139,34 +140,34 @@ for (t2 in 1:R){
 
   for (i in 1:l_sa) {
 
-    a <- subset(data, sa==i)
+    a <- s1[s1$sa == sa_names[i], ]
 
 
     if (index == "all" | index == "Gini") {
 
-      gini_gamlss_boot <- rbind(gini_gamlss_boot, p_index(mu=s1$mu_d[1], sigma=s1$sigma_d[1],
-                                           nu=s1$nu_d[1], tau=s1$tau_d[1], fdis= fdis, index="Gini", epsilon = epsilon )$index$P_Gini)
+      gini_gamlss_boot <- rbind(gini_gamlss_boot, p_index(mu=a$mu_d[1], sigma=a$sigma_d[1],
+                                           nu=a$nu_d[1], tau=a$tau_d[1], fdis= fdis, index="Gini", epsilon = epsilon )$index$P_Gini)
 
      }
 
     if (index == "all" | index == "Theil"){
 
-       theil_gamlss_boot <- rbind(theil_gamlss_boot, p_index(mu=s1$mu_d[1], sigma=s1$sigma_d[1],
-                                             nu=s1$nu_d[1], tau=s1$tau_d[1], fdis=fdis, index="Theil", epsilon = epsilon )$index$P_Theil)
+       theil_gamlss_boot <- rbind(theil_gamlss_boot, p_index(mu=a$mu_d[1], sigma=a$sigma_d[1],
+                                             nu=a$nu_d[1], tau=a$tau_d[1], fdis=fdis, index="Theil", epsilon = epsilon )$index$P_Theil)
 
     }
 
     if (index == "all" | index == "Atkinson"){
 
-    atkinson_gamlss_boot <- rbind(atkinson_gamlss_boot, p_index(mu=s1$mu_d[1], sigma=s1$sigma_d[1],
-                                                   nu=s1$nu_d[1], tau=s1$tau_d[1], fdis=fdis, index="Atkinson", epsilon = epsilon )$index$P_Atkinson)
+    atkinson_gamlss_boot <- rbind(atkinson_gamlss_boot, p_index(mu=a$mu_d[1], sigma=a$sigma_d[1],
+                                                   nu=a$nu_d[1], tau=a$tau_d[1], fdis=fdis, index="Atkinson", epsilon = epsilon )$index$P_Atkinson)
      }
 
   }
 
-  dif3 <- rbind(dif3, atkinson_gamlss_boot[-1])
-  dif4 <- rbind(dif4, gini_gamlss_boot[-1])
-  dif5 <- rbind(dif5, theil_gamlss_boot[-1])
+  dif3 <- rbind(dif3, (atkinson_gamlss_boot[-1] - est$Atkinson)^2)
+  dif4 <- rbind(dif4, (gini_gamlss_boot[-1] - est$Gini)^2)
+  dif5 <- rbind(dif5, (theil_gamlss_boot[-1] - est$Theil)^2)
 
   }
 
@@ -222,7 +223,7 @@ for (t2 in 1:R){
   }
 
 
-  rownames(result) <- levels(sa_names)
+  rownames(result) <- sa_names
 
 
 

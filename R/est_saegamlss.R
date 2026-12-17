@@ -33,7 +33,7 @@
 #'  f4 a formula object used for fitting a model to the tau parameter
 #'  R the number of loop used to obtain the monte-carlo estimation
 #'  D the number of area
-#'  Ni 1xD vector containing the number of units (in population) for each area
+#'  Ni 1xD vector containing the number of non-sampled units for each area
 #'  originaldata The dataset of sampled-units
 #'  fids The distribution used for the estimation
 #'  z The poverty line
@@ -47,7 +47,7 @@
 #' ##################
 #'
 #' est <- est_saegamlss(
-#'   sample = s_data, nonsample = pop_data, y_dip="y",
+#'   sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
 #'   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
 #'   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
 #'   Dis = rNO, param = "both",
@@ -59,7 +59,7 @@
 #' # Defining a new parameter to be estimated
 #'
 #' est <- est_saegamlss(
-#'   sample = s_data, nonsample = pop_data, y_dip="y",
+#'   sample = s_data, nonsample = subset(pop_data, !(id %in% s_data$id)), y_dip="y",
 #'   sa="sa", f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
 #'   f3 = NULL, f4 = NULL, fdis = NO, R = 2,
 #'   Dis = rNO, param = function(x) (mean(x^2)),
@@ -81,15 +81,16 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
   sample[[sa]] = sample[[sa]] %>% as.factor()
   sa_name = sa
-  Ni <- table(nonsample[[sa]]) %>% as.vector()
+  n_sa <-  levels (sample[[sa]])
+  Ni <- table(factor(nonsample[[sa]], levels = n_sa)) %>% as.vector()
   np <- count_arguments(Dis)-1
   ni <- table(sample[[sa]]) %>% as.vector()
   y <- sample[[y_dip]]
   sa_n <- nonsample[[sa]]
-  n_sa <-  levels (sample[[sa]])
+  y_name <- as.character(f1[[2]])
   mixed <- NULL
-  D <- length(Ni)
-  sa <- unique.numeric_version(sample[[sa]])
+  D <- length(n_sa)
+  areas <- n_sa
 
   #if (is.null(nRS)) nRS <- 150
 
@@ -129,11 +130,11 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
       for (i in 1:D) {
 
-        yns1 <-  subset(yns, yns$sa == sa[i])
-        lamb <- sigb / (sigb+sige/length(yns1$ys))
+        yns1 <- yns[yns$sa == areas[i], ]
+        lamb <- sigb / (sigb+sige/ni[i])
         yns1$ys <- yns1$ys - rep(ranf[i], length(yns1$ys))+lamb*(rep(ranf[i], length(yns1$ys)))
-        samp <- as.vector(Dis(Ni[i] - ni[i], mu = yns1$ys))
-        sp <- dplyr::pull(subset(sample, sa == sa[i]), f1[[2]])
+        samp <- as.vector(Dis(Ni[i], mu = yns1$ys))
+        sp <- sample[[y_name]][sample[[sa_name]] == areas[i]]
         samp1 <- c(samp, sp)
 
         if ( !is.function(param) ) if (param == "both" | param == "mean")   ME[i] <- ME[i] + mean(samp1)
@@ -170,9 +171,9 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
       for (i in 1:D) {
 
-        yns1 <- subset(yns, yns$sa == sa[i])
-        samp <- as.vector ( Dis( n = Ni[i] - ni[i], mu = yns1$ys, sigma = yns1$yss))
-        sp <- dplyr::pull(subset(sample, sa == sa[i]), f1[[2]])
+        yns1 <- yns[yns$sa == areas[i], ]
+        samp <- as.vector ( Dis( n = Ni[i], mu = yns1$ys, sigma = yns1$yss))
+        sp <- sample[[y_name]][sample[[sa_name]] == areas[i]]
         samp1 <- c(samp, sp)
 
         if ( !is.function(param) ) if ( param == "both" | param == "mean")   ME[i] <- ME[i] + mean(samp1)
@@ -212,9 +213,9 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
     for (x in 1:R) {
       for (i in 1:D) {
 
-        yns1 <- subset(yns, yns$sa == sa[i])
-        samp <- as.vector(Dis(Ni[i] - ni[i], mu = yns1$ys, sigma = yns1$yss, nu = yns1$ysn))
-        sp <- dplyr::pull(subset(sample, sa == sa[i]), f1[[2]])
+        yns1 <- yns[yns$sa == areas[i], ]
+        samp <- as.vector(Dis(Ni[i], mu = yns1$ys, sigma = yns1$yss, nu = yns1$ysn))
+        sp <- sample[[y_name]][sample[[sa_name]] == areas[i]]
         samp1 <- c(samp, sp)
 
         if ( !is.function(param) ) if (param == "both" | param == "mean")  ME[i] <- ME[i] + mean(samp1)
@@ -235,7 +236,8 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
     } else {
 
     gam1 <- gamlss::gamlss(f1,
-                           sigma.fo = f2, nu.fo = f3, tau.fo = f4, tau.fixed = substitute(tau.fixed), nu.fixed = substitute(nu.fixed),
+                           sigma.fo = f2, nu.fo = f3, tau.fo = f4, tau.fix = !is.null(tau.fix), nu.fix = !is.null(nu.fix),
+                           tau.start = tau.fix, nu.start = nu.fix,
                            trace = F, family = substitute(fdis), data = sample,
                            method = mixed(100, 100)
     )
@@ -253,9 +255,9 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
       for (i in 1:D) {
 
-        yns1 <- subset(yns, yns$sa == sa[i])
-        samp <- as.vector(Dis(Ni[i] - ni[i], mu = yns1$ys, sigma = yns1$yss, nu = yns1$ysn, tau = yns1$yst))
-        sp <- dplyr::pull(subset(sample, sa == sa[i]), f1[[2]])
+        yns1 <- yns[yns$sa == areas[i], ]
+        samp <- as.vector(Dis(Ni[i], mu = yns1$ys, sigma = yns1$yss, nu = yns1$ysn, tau = yns1$yst))
+        sp <- sample[[y_name]][sample[[sa_name]] == areas[i]]
         samp1 <- c(samp, sp)
 
         if ( !is.function(param) ) if (param == "both" | param == "mean")  ME[i] <- ME[i] + mean(samp1)
