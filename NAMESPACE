@@ -3,6 +3,7 @@
 S3method(as.data.frame,saegamlss)
 S3method(coef,saegamlss)
 S3method(plot,saegamlss)
+S3method(print,saegamlss)
 S3method(ranef,saegamlss)
 S3method(summary,saegamlss)
 export(data_gen)
