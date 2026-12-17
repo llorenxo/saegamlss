@@ -171,7 +171,7 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
 
     # Calculate the correlation matrix excluding the last two columns
 
-    correlation_matrix <- cor(data %>% select(-c(sa, id)))
+    correlation_matrix <- cor(data[, setdiff(names(data), c("sa", "id")), drop = FALSE])
 
     # Create correlation plot using ggcorrplot
 
