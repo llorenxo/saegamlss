@@ -1,8 +1,8 @@
 ---
-title: "intro"
+title: "Introduction to saegamlss"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{intro}
+  %\VignetteIndexEntry{Introduction to saegamlss}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -10,10 +10,164 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 4
 )
 ```
+
+The **saegamlss** package implements unit-level Small Area Estimation (SAE) models based on Generalized Additive Models for Location, Scale and Shape (GAMLSS). Each parameter of the distribution of the outcome variable (location, scale and shape) can depend on covariates and on an area-specific random effect. The package covers:
+
+* model selection, i.e. the choice of the distribution and of the covariates of each parameter (`m_selection()`);
+* estimation of area means, head count ratios (HCR) and user-defined parameters through a Monte Carlo approximation (`est_saegamlss()`), with a parametric bootstrap estimator of the mean squared error (MSE) (`mse_saegamlss()`), as proposed by Mori and Ferrante (2025a);
+* estimation of the Gini, Theil and Atkinson inequality indices when covariates are not available, through the closed-form expressions of the indices (`sa_p_index()`, `p_index()`), with a non-parametric bootstrap MSE estimator (`np_mse()`), as proposed by Mori and Ferrante (2025b);
+* direct Horvitz-Thompson estimates (`direct_HT()`), plots, tables and export of the results.
+
+The number of Monte Carlo and bootstrap replicates used below is kept small to reduce computing time: in applications values of at least 100-200 are recommended.
 
 ```{r setup}
 library(saegamlss)
 ```
+
+## Data
+
+The package contains a simulated sample, `s_data`, and the corresponding non-sampled part of the population, obtained from `pop_data`. The outcome `y` is a household expenditure, `x1`, `x2` and `x3` are covariates known for the whole population and `sa` identifies the small areas.
+
+```{r data}
+head(s_data)
+
+nonsample <- subset(pop_data, !(id %in% s_data$id))
+
+table(s_data$sa)
+```
+
+## Direct estimates
+
+Direct Horvitz-Thompson estimates of the area means are obtained with `direct_HT()`, using the first order inclusion probabilities.
+
+```{r direct}
+dir <- direct_HT(y = "y", sa = "sa", pi = "pi", sample = s_data)
+dir
+```
+
+## Model selection
+
+`m_selection()` follows the three steps described by Mori and Ferrante (2025a): (1) a set of candidate distributions is selected through the generalized Akaike information criterion; (2) for each distribution, the covariates of each parameter are selected with a stepwise procedure (`type = "A"`, fixed order procedure, or `type = "B"`, same terms for all the parameters); (3) the final distribution is chosen through k-fold cross-validation.
+
+```{r selection, results = "hide"}
+sel <- m_selection(sample = s_data, y = "y",
+                   f_cov = ~ x1 + x2 + x3 + random(sa),
+                   ndis = 1, fix_dis = "NO", type = "B",
+                   R = 2, k = 2)
+```
+
+```{r selection-print}
+sel
+```
+
+## Estimation of means and HCR
+
+`est_saegamlss()` fits the model on the sample and predicts the non-sampled units. The outcome of the non-sampled units is generated `R` times from the estimated distribution and the area parameters are computed on the resulting populations.
+
+```{r est}
+est <- est_saegamlss(sample = s_data, nonsample = nonsample,
+                     y_dip = "y", sa = "sa",
+                     f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
+                     fdis = NO, Dis = rNO, R = 20, param = "both")
+est
+```
+
+The estimated coefficients and random effects are returned by `coef()` and `ranef()`, while `summary()` gives the summary of the fitted GAMLSS.
+
+```{r coef}
+coef(est, parameters = c("mu", "sigma"))
+ranef(est)
+```
+
+A user-defined parameter can be estimated passing a function to `param`, e.g. the mean of the squared expenditure:
+
+```{r est-param}
+est_p <- est_saegamlss(sample = s_data, nonsample = nonsample,
+                       y_dip = "y", sa = "sa",
+                       f1 = y ~ x1 + random(sa), f2 = y ~ x2 + random(sa),
+                       fdis = NO, Dis = rNO, R = 20,
+                       param = function(x) mean(x^2))
+est_p$estimates
+```
+
+## Parametric bootstrap MSE
+
+`mse_saegamlss()` generates bootstrap populations from the fitted model, re-estimates the model on the bootstrap sample and computes the bootstrap MSE. The covariates of each parameter and the inverse link functions are taken from the fitted model.
+
+```{r mse}
+MSE <- mse_saegamlss(est, loop = 10)
+MSE
+```
+
+## Plots
+
+The estimates can be compared with the direct estimates. The areas are sorted by sample size.
+
+```{r plot-ci}
+plot(MSE, type = "ci", direct = dir)
+```
+
+```{r plot-cv}
+plot(MSE, type = "cv", direct = dir)
+```
+
+```{r plot-est}
+plot(MSE, type = "est", direct = dir)
+```
+
+## Inequality indices without covariates
+
+When covariates are not available, `sa_p_index()` fits a GAMLSS with only an intercept and a random effect for each parameter, using the sampling weights, and computes the Gini, Theil and Atkinson indices of each area through their closed-form expressions.
+
+```{r index}
+idx <- sa_p_index(sample = s_data, y = "y", sa = "sa", w = "s_weights",
+                  fdis = "LOGNO", index = "all")
+idx
+```
+
+The non-parametric bootstrap MSE resamples the households within each area and expands them to individuals through the number of components of the household.
+
+```{r index-mse}
+idx_mse <- np_mse(idx, ncomp = "ncomp", R = 10)
+idx_mse
+```
+
+```{r plot-index}
+plot(idx_mse, type = "cv", parameter = "Gini")
+```
+
+The closed-form expressions can also be used directly with `p_index()`:
+
+```{r p-index}
+p_index(sigma = 0.6, fdis = "LOGNO")
+p_index(mu = 10, sigma = 1.9, nu = 1.7, tau = 1.8, fdis = "GB2", epsilon = 0.5)
+```
+
+## Tables and export
+
+The results can be converted to a data frame, to a LaTeX or HTML table with `xtable()`, or written to a file with `export_saegamlss()`. Formats are chosen from the file extension: csv, tsv, txt, rds, RData, tex, html and, through the package haven, Stata (dta), SPSS (sav) and SAS transport files (xpt).
+
+```{r export}
+as.data.frame(MSE)
+
+xtable(MSE, digits = 3)
+
+f <- tempfile(fileext = ".csv")
+export_saegamlss(MSE, file = f)
+read.csv(f)
+```
+
+## References
+
+Mori, L. and Ferrante, M. R. (2025a). Small area estimation of household economic indicators under unit-level generalized additive models for location, scale and shape. *Journal of Survey Statistics and Methodology*, 13(1), 160-196. <https://doi.org/10.1093/jssam/smae038>
+
+Mori, L. and Ferrante, M. R. (2025b). Small area estimation of economic inequality indices using GAMLSS in the absence of covariates. *Journal of the Royal Statistical Society Series A: Statistics in Society*. <https://doi.org/10.1093/jrsssa/qnaf141>
+
+Mori, L. and Ferrante, M. R. (2025c). Estimating the consumption-based carbon footprint: a small area model as a tool for place-based policies. *Journal of the Royal Statistical Society Series C: Applied Statistics*. <https://doi.org/10.1093/jrsssc/qlaf041>
