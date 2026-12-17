@@ -33,7 +33,7 @@ sa_p_index(
 
 \item{w}{Sample weights. Default is null}
 
-\item{fdis}{The assumed distribution. Options are: GB2 (Generalized Beta of 2-type), GAMMA (Gamma), EXP (Exponential), LOGNO (Log-Normal), PARETO (Pareto), WEI (Weibull)}
+\item{fdis}{The assumed distribution. Options are: GB2 (Generalized Beta of 2-type), GA (Gamma), EXP (Exponential), LOGNO (Log-Normal), PARETO1o (Pareto), WEI (Weibull)}
 
 \item{index}{The index to be estimated ("Gini", "Theil" or "Atkinson"). Default is all}
 

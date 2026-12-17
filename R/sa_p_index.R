@@ -3,7 +3,7 @@
 #' @description Estimate the values of poverty indicators in small areas using the simplified SAE-GAMLSS.
 #'
 #' @param sample A dataset with sampled units
-#' @param fdis The assumed distribution. Options are: GB2 (Generalized Beta of 2-type), GAMMA (Gamma), EXP (Exponential), LOGNO (Log-Normal), PARETO (Pareto), WEI (Weibull)
+#' @param fdis The assumed distribution. Options are: GB2 (Generalized Beta of 2-type), GA (Gamma), EXP (Exponential), LOGNO (Log-Normal), PARETO1o (Pareto), WEI (Weibull)
 #' @param index The index to be estimated ("Gini", "Theil" or "Atkinson"). Default is all
 #' @param epsilon The value for the poverty aversion parameter. Default value is set to 1
 #' @param sa The name of the variable to be used as "small area"
