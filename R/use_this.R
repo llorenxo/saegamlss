@@ -94,3 +94,32 @@ preserve_seed <- function(envir = parent.frame()) {
 
   invisible(NULL)
 }
+
+
+# Design matrix of the fixed part of a GAMLSS formula for the population units
+# @param f a formula
+# @param data the population data
+# @param coefs the estimated coefficients of the corresponding parameter
+#
+# @return a matrix with the columns ordered as the fixed coefficients
+
+fixed_design <- function(f, data, coefs) {
+
+  tt <- stats::delete.response(stats::terms(f))
+  lab <- attr(tt, "term.labels")
+  lab <- lab[!grepl("^random\\(", lab)]
+
+  ff <- if (length(lab) == 0) ~ 1 else stats::reformulate(lab)
+  if (attr(tt, "intercept") == 0) ff <- stats::update(ff, ~ . - 1)
+
+  mf <- stats::model.frame(ff, data = data, na.action = stats::na.pass)
+  mm <- stats::model.matrix(ff, data = mf)
+
+  if (anyNA(mm)) stop("the covariates of the model contain missing values in the population data")
+
+  cn <- names(coefs)[!grepl("random\\(", names(coefs))]
+
+  if (!all(cn %in% colnames(mm))) stop("the covariates ", paste(setdiff(cn, colnames(mm)), collapse = ", "), " were not found in the population data")
+
+  mm[, cn, drop = FALSE]
+}

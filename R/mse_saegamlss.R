@@ -4,12 +4,12 @@
 #'
 #' @param est An object obtained with est_saegamlss()
 #' @param loop Number of loop of bootstrap. Default is 200
-#' @param l A vector, of maximum length equal to 4, in which each space is a function (the inverse of the link-function) to be applied to the corresponding parameter, i.e. mu, sigma, nu and tau
-#' @param Iden  TRUE if the Identity link function is used for mu. Default is FALSE
-#' @param cov1 A matrix or a data frame with covariates for the whole population used for mu. If an intercept is used the first columns have to be a vector of 1
-#' @param cov2 A matrix or a data frame with covariates for the whole population used for sigma. If an intercept is used the first columns have to be a vector of 1
-#' @param cov3 A matrix or a data frame with covariates for the whole population used for nu. If an intercept is used the first columns have to be a vector of 1
-#' @param cov4 A matrix or a data frame with covariates for the whole population used for tau. If an intercept is used the first columns have to be a vector of 1
+#' @param l NULL (default) or a list, of maximum length equal to 4, with the inverse link functions of mu, sigma, nu and tau, e.g. c(identity, exp). If NULL the inverse link functions are taken from the distribution used in est_saegamlss()
+#' @param Iden NULL (default), TRUE or FALSE. If TRUE sigma is multiplied by the residual standard deviation of the random effect model, as a correction when the identity link is used for mu. If NULL it is TRUE when the link function of mu is the identity
+#' @param cov1 NULL (default) or a matrix with the covariates of mu for the whole population (sample units first, then non-sampled units), with one column for each fixed coefficient, in the same order. If NULL it is built from the formula of mu
+#' @param cov2 NULL (default) or a matrix with the covariates of sigma, as for cov1
+#' @param cov3 NULL (default) or a matrix with the covariates of nu, as for cov1
+#' @param cov4 NULL (default) or a matrix with the covariates of tau, as for cov1
 #' @param seed The seed. Default is 123
 #'
 #' @return an object of class "saegamlss" containing the MSE of the estimated parameter for each area
@@ -31,19 +31,7 @@
 #'   tau.fix = NULL, nu.fix = NULL
 #' )
 #'
-#' data <- rbind(est$input_var$origindata[, colnames(est$input_var$nonsample)],
-#'               est$input_var$nonsample)
-#'
-#' x <- data.frame(rep(1, nrow(data)), "x1" = data$x1,
-#'                 "x2" = data$x2)
-#'
-#'
-#' MSE <- mse_saegamlss(
-#'   est = est, loop = 2,
-#'   l = c(identity, exp), Iden = TRUE,
-#'   cov1 = x[,1:2], cov2 = x[,c(1,3)], cov3 = NULL,
-#'   cov4 = NULL, seed = 124
-#' )
+#' MSE <- mse_saegamlss(est = est, loop = 2, seed = 124)
 #'
 #' MSE$est_mse
 #'
@@ -59,12 +47,7 @@
 #'  )
 #'
 #'
-#' MSE <- mse_saegamlss(
-#'   est = est, loop = 2,
-#'   l = c(identity, exp), Iden = TRUE,
-#'   cov1 = x[,1:2], cov2 = x[,c(1,3)], cov3 = NULL,
-#'   cov4 = NULL
-#' )
+#' MSE <- mse_saegamlss(est = est, loop = 2)
 #'
 #'
 #' MSE$est_mse
@@ -73,12 +56,13 @@
 #'  Graf, M., Marin, J. M., & Molina, I. (2019). A generalized mixed model for skewed distributions applied to small area estimation. Test, 28(2), 565–597
 #' @author Lorenzo Mori and Maria Rosaria Ferrante
 
-mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
-                          cov1, cov2 = NULL, cov3 = NULL, cov4 = NULL, seed = 123) {
+mse_saegamlss <- function(est, loop = 200, l = NULL, Iden = NULL,
+                          cov1 = NULL, cov2 = NULL, cov3 = NULL, cov4 = NULL, seed = 123) {
 
   if (!inherits(est, "saegamlss") || is.null(est$input_var$fit) || is.null(est$input_var$Dis)) stop("'est' must be an object returned by est_saegamlss()")
   if (!is.numeric(loop) || length(loop) != 1 || loop < 1) stop("'loop' must be a positive integer")
-  if (!is.list(l) || !all(sapply(l, is.function))) stop("'l' must contain the inverse link functions, e.g. c(identity, exp)")
+  if (!is.null(l) && (!is.list(l) || !all(sapply(l, is.function)))) stop("'l' must be NULL or contain the inverse link functions, e.g. c(identity, exp)")
+  if (!is.null(Iden) && (!is.logical(Iden) || length(Iden) != 1 || is.na(Iden))) stop("'Iden' must be NULL, TRUE or FALSE")
 
   n_pop <- nrow(est$input_var$origindata) + nrow(est$input_var$nonsample)
   covs <- list(cov1, cov2, cov3, cov4)
@@ -90,9 +74,9 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
 
     if (k > 1 && setequal(as.character(fs[[k]]), c("~", "y", "1"))) next
 
-    if (length(l) < k) stop("'l' must contain the inverse link function of parameter ", k, " since it depends on covariates")
+    if (!is.null(l) && length(l) < k) stop("'l' must contain the inverse link function of parameter ", k, " since it depends on covariates")
 
-    if (is.null(covs[[k]])) stop("'cov", k, "' is required since the corresponding parameter depends on covariates")
+    if (is.null(covs[[k]])) next
 
     if (nrow(as.matrix(covs[[k]])) != n_pop) stop("'cov", k, "' must have one row for each population unit (sample and nonsample)")
 
@@ -109,6 +93,25 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
                  )
 
   data <- data %>% dplyr::mutate(id = row_number())
+
+  fam <- est$input_var$fdis
+  if (is.function(fam)) fam <- fam()
+
+  if (is.null(l)) l <- list(fam$mu.linkinv, fam$sigma.linkinv, fam$nu.linkinv, fam$tau.linkinv)
+
+  if (is.null(Iden)) Iden <- identical(fam$mu.link, "identity")
+
+  for (k in seq_len(count_arguments(est$input_var$Dis) - 1)) {
+
+    if (k > 1 && setequal(as.character(fs[[k]]), c("~", "y", "1"))) next
+
+    if (is.null(covs[[k]])) covs[[k]] <- fixed_design(fs[[k]], data, coefs[[k]])
+  }
+
+  cov1 <- covs[[1]]
+  cov2 <- covs[[2]]
+  cov3 <- covs[[3]]
+  cov4 <- covs[[4]]
 
   sa <- est$input_var$sa
   n_sa <-  levels (est$input_var$origindata[[sa]])
