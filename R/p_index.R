@@ -29,7 +29,7 @@
 #'
 #' @author Lorenzo Mori and Maria Rosaria Ferrante
 
-p_index  <- function (mu, sigma = NULL, nu = NULL,
+p_index  <- function (mu = NULL, sigma = NULL, nu = NULL,
                       tau = NULL, fdis, index="all", epsilon=1) {
 
   if (length(fdis) != 1 || !fdis %in% c("LOGNO", "GB2", "EXP", "WEI", "GA", "GAMMA", "PARETO1o", "Pareto")) stop("'fdis' must be one of \"LOGNO\", \"GB2\", \"EXP\", \"WEI\", \"GA\", \"PARETO1o\"")
@@ -37,7 +37,7 @@ p_index  <- function (mu, sigma = NULL, nu = NULL,
   if (!is.numeric(epsilon) || length(epsilon) != 1 || epsilon < 0) stop("'epsilon' must be a non-negative number")
   if (fdis != "EXP" && is.null(sigma)) stop("'sigma' is required for the ", fdis, " distribution")
   if (fdis == "GB2" && (is.null(nu) || is.null(tau))) stop("'nu' and 'tau' are required for the GB2 distribution")
-  if (fdis == "GB2" && index %in% c("all", "Atkinson") && missing(mu)) stop("'mu' is required for the Atkinson index of the GB2 distribution")
+  if (fdis == "GB2" && index %in% c("all", "Atkinson") && is.null(mu)) stop("'mu' is required for the Atkinson index of the GB2 distribution")
   if (!is.null(sigma) && any(sigma <= 0)) stop("'sigma' must be positive")
   if (fdis %in% c("PARETO1o", "Pareto") && any(sigma <= 1)) stop("the inequality indices of the Pareto distribution require 'sigma' greater than 1")
   if (index == "Atkinson" && fdis %in% c("EXP", "WEI", "GA", "GAMMA")) stop("the Atkinson index is not implemented for the ", fdis, " distribution")

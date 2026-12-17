@@ -28,9 +28,9 @@ as.data.frame.saegamlss <- function(x, row.names = NULL, optional = FALSE, n = 1
 
   if (inherits(x, "saegamlss_est")){
 
-   data <- data.frame("sa" = rownames(x$estimates) %>% as.factor())
+   data <- data.frame("sa" = rownames(x$estimates) %>% as.factor(), x$estimates)
 
-   data <- as.data.frame(x = x$estimates, row.names = row.names, optional = optional)
+   data <- as.data.frame(x = data, row.names = row.names, optional = optional)
 
   } else if (inherits(x, "saegamlss_index")){
 
