@@ -45,7 +45,7 @@ est <- est_saegamlss(
   sample = sample, nonsample = nonsample,  y_dip="y",
   sa="sa", f1 = y ~ mu_x1 + random(sa), f2 = NULL, f3 = NULL,
   f4 = NULL, fdis = NO, R = 200,
-  Dis = rNO, param = "Mean",
+  Dis = rNO, param = "mean",
   tau.fix = NULL, nu.fix = NULL
 )
 summary(est)
@@ -75,7 +75,7 @@ est <- est_saegamlss(
   sample = sample, nonsample = nonsample, y_dip="y",  sa="sa",
   f1 = y ~ mu_x1 + random(sa),
   f2 = NULL, f3 = NULL, f4 = NULL, fdis = NO,
-  R = 2, Dis = rNO, param = "Mean",
+  R = 2, Dis = rNO, param = "mean",
   tau.fix = NULL, nu.fix = NULL
 )
 #
