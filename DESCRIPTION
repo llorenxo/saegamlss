@@ -12,10 +12,15 @@ Depends: R (>= 4.4.0), gamlss, dplyr, splitstackshape, mase
 RoxygenNote: 7.3.1
 Suggests: 
     knitr,
-    rmarkdown
+    rmarkdown,
+    haven,
+    writexl,
+    jsonlite
 VignetteBuilder: knitr
 Imports: 
     stats,
+    tools,
+    utils,
     pracma,
     GB2,
     acid,
