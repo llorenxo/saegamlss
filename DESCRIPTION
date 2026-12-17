@@ -13,7 +13,9 @@ Depends: R (>= 4.4.0), gamlss
 Suggests: 
     knitr,
     rmarkdown,
-    haven
+    haven,
+    ineq,
+    testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Imports: 
     dplyr,
