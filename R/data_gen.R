@@ -63,6 +63,7 @@ data_gen <- function(Ni, D, k, b1, x1, b2 = NULL, x2 = NULL, b3 = NULL, x3 = NUL
                      xh = NULL, Dis, l, sigma = NULL, sigmah = NULL, sigmae = NULL, ty = NULL, costh = NULL,
                      id = NULL, M = NULL, seed = 123) {
 
+  preserve_seed()
   set.seed(seed)
 
   list.data <- list()

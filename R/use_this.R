@@ -72,3 +72,25 @@ modify_data <- function(data, y) {
 
 
 
+
+
+# Save the state of the random number generator and restore it on exit
+# @param envir the environment of the calling function
+#
+# @return NULL
+
+preserve_seed <- function(envir = parent.frame()) {
+
+  if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+
+    old_seed <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
+
+    do.call(on.exit, list(substitute(assign(".Random.seed", old_seed, envir = globalenv()), list(old_seed = old_seed)), add = TRUE), envir = envir)
+
+  } else {
+
+    do.call(on.exit, list(quote(if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv())), add = TRUE), envir = envir)
+  }
+
+  invisible(NULL)
+}

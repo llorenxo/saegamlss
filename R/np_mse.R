@@ -37,6 +37,7 @@ np_mse <- function(est, ncomp,  R = 200){
   if (!is.numeric(R) || length(R) != 1 || R < 2) stop("'R' must be an integer greater than 1")
 
 
+  preserve_seed()
   set.seed(est$input_var$seed)
 
   data <- est$input_var$sample

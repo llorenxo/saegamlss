@@ -99,6 +99,7 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
     if (ncol(as.matrix(covs[[k]])) != sum(!grepl("random\\(", names(coefs[[k]])))) stop("the number of columns of 'cov", k, "' must be equal to the number of fixed coefficients of the corresponding parameter")
   }
 
+  preserve_seed()
   set.seed(seed)
 
 

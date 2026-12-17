@@ -62,6 +62,7 @@ m_selection <- function(sample, y, f_cov, kp = 2,
   if (!is.numeric(k) || length(k) != 1 || k < 2) stop("'k' must be an integer greater than 1")
   if (!is.numeric(kp) || length(kp) != 1 || kp <= 0) stop("'kp' must be a positive number")
 
+  preserve_seed()
   set.seed(seed)
 
   if(isTRUE(supp)) {
@@ -212,7 +213,7 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
       }, error = function(e) {
 
-        cat("Error in iteration", j, "\n")
+        message("Cross-validation failed for distribution ", sel[j], " in loop ", i)
 
         })
 

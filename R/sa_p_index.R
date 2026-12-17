@@ -83,6 +83,7 @@ sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  s
   }
 
 
+  preserve_seed()
   set.seed(seed)
 
   gamlss_reg=gamlss::gamlss(f1, sigma.fo=f2, nu.fo=f3, tau.fo=f4, weights = w,

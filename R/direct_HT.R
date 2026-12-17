@@ -47,7 +47,7 @@
 direct_HT <- function(sample, y, sa, pi, pi2 = NULL, N = NULL, var_est = TRUE, var_method = "bootstrapSRS",
                       B = 100, fpc=TRUE){
 
-  if (var_method == "LinHT") print("With LinHT option the estimated variance is not guaranteed to be greater than 0.")
+  if (var_method == "LinHT") message("With LinHT option the estimated variance is not guaranteed to be greater than 0.")
 
 
   sa_name <- sa

@@ -98,6 +98,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
   if ((!is.null(tau.fix) || !is.null(nu.fix)) && count_arguments(Dis) - 1 != 4) stop("'tau.fix' and 'nu.fix' can be used only with a four-parameter distribution, e.g. GB2")
   if ("id" %in% names(sample) && "id" %in% names(nonsample) && any(sample$id %in% nonsample$id)) stop("'nonsample' must contain only non-sampled units")
 
+  preserve_seed()
   set.seed(seed)
 
   if (is.factor(sample[[sa]])) {
