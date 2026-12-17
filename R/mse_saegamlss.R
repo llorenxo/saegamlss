@@ -81,7 +81,6 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
   if (!inherits(est, "saegamlss") || is.null(est$input_var$fit) || is.null(est$input_var$Dis)) stop("'est' must be an object returned by est_saegamlss()")
   if (!is.numeric(loop) || length(loop) != 1 || loop < 1) stop("'loop' must be a positive integer")
   if (!is.list(l) || !all(sapply(l, is.function))) stop("'l' must contain the inverse link functions, e.g. c(identity, exp)")
-  if (length(l) < count_arguments(est$input_var$Dis) - 1) stop("'l' must contain one inverse link function for each parameter of the distribution")
 
   n_pop <- nrow(est$input_var$origindata) + nrow(est$input_var$nonsample)
   covs <- list(cov1, cov2, cov3, cov4)
@@ -92,6 +91,8 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
   for (k in seq_len(count_arguments(est$input_var$Dis) - 1)) {
 
     if (k > 1 && setequal(as.character(fs[[k]]), c("~", "y", "1"))) next
+
+    if (length(l) < k) stop("'l' must contain the inverse link function of parameter ", k, " since it depends on covariates")
 
     if (is.null(covs[[k]])) stop("'cov", k, "' is required since the corresponding parameter depends on covariates")
 
