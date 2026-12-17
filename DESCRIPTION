@@ -1,14 +1,15 @@
 Package: saegamlss
 Type: Package
-Title: Unit-Level small area estimation using Generalized Additive Models for Location, Scale and Shape
-Version: 1.1.1
-Author: Lorenzo Mori \email{lorenzo.mori7@unibo.it} and Maria Rosaria Ferrante
-Maintainer: Lorenzo Mori <lorenzo.mori7@unibo.it>
-Description: A set of functions to estimate Small Area Unit Level based on Generalized Additive Models for Location, Scale and Shape. Include functions for mean squared error estimation. 
+Title: Unit-Level Small Area Estimation using Generalized Additive Models for Location, Scale and Shape
+Version: 1.2.0
+Authors@R: c(
+    person("Lorenzo", "Mori", email = "lorenzo.mori7@unibo.it", role = c("aut", "cre")),
+    person("Maria Rosaria", "Ferrante", role = "aut"))
+Description: Unit-level small area estimation based on Generalized Additive Models for Location, Scale and Shape (GAMLSS), with area-specific random effects for each distribution parameter. The package implements model selection, Monte Carlo estimation of means, poverty rates and user-defined parameters with parametric bootstrap mean squared error (Mori and Ferrante, 2025, <doi:10.1093/jssam/smae038>), and closed-form estimation of Gini, Theil and Atkinson inequality indices without covariates with non-parametric bootstrap mean squared error (Mori and Ferrante, 2025, <doi:10.1093/jrsssa/qnaf141>).
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
-Depends: R (>= 4.4.0), gamlss, dplyr, splitstackshape, mase
+Depends: R (>= 4.4.0), gamlss
 RoxygenNote: 7.3.1
 Suggests: 
     knitr,
@@ -16,6 +17,9 @@ Suggests:
     haven
 VignetteBuilder: knitr
 Imports: 
+    dplyr,
+    splitstackshape,
+    mase,
     stats,
     tools,
     utils,

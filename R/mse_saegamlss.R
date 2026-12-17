@@ -31,10 +31,8 @@
 #'   tau.fix = NULL, nu.fix = NULL
 #' )
 #'
-#' data <- rbind(est$input_var$origindata  %>%
-#'               dplyr::select( dplyr::all_of(colnames(est$input_var$nonsample))),
-#'               est$input_var$nonsample
-#'                )
+#' data <- rbind(est$input_var$origindata[, colnames(est$input_var$nonsample)],
+#'               est$input_var$nonsample)
 #'
 #' x <- data.frame(rep(1, nrow(data)), "x1" = data$x1,
 #'                 "x2" = data$x2)
