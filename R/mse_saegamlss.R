@@ -294,10 +294,7 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
 
 
     data <- subset(data, select = which(!duplicated(names(data))))
-    id_boot <- unlist(lapply(1:D, function(d) {
-      rows <- which(data[[sa]] == n_sa[d])
-      rows[sample.int(length(rows), est$input_var$ni[d])]
-    }))
+    id_boot <- seq_len(nrow(est$input_var$origindata))
 
     s <- as.data.frame(data[id_boot, ])
     ns <- subset(data, !(data$id %in% s$id))
