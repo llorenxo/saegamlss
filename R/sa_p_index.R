@@ -91,10 +91,12 @@ sa_p_index <- function (sample, y, sigma.f = TRUE, nu.f = TRUE, tau.f = TRUE,  s
                               method = mixed(100,100))
 
 
-  sample$mu_d <- predictAll(gamlss_reg, data=sample, newdata=sample)$mu
-  sample$sigma_d <- predictAll(gamlss_reg, data=sample, newdata=sample)$sigma
-  sample$nu_d <- predictAll(gamlss_reg, data=sample, newdata=sample)$nu
-  sample$tau_d <- predictAll(gamlss_reg, data=sample, newdata=sample)$tau
+  pr <- quiet(predictAll(gamlss_reg, data=sample, newdata=sample))
+
+  sample$mu_d <- pr$mu
+  sample$sigma_d <- pr$sigma
+  sample$nu_d <- pr$nu
+  sample$tau_d <- pr$tau
 
 
 

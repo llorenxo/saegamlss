@@ -123,3 +123,38 @@ fixed_design <- function(f, data, coefs) {
 
   mm[, cn, drop = FALSE]
 }
+
+
+# Evaluate an expression without printing output or messages
+# @param expr an expression
+#
+# @return the value of expr
+
+quiet <- function(expr) {
+
+  out <- NULL
+  utils::capture.output(utils::capture.output(out <- suppressMessages(expr), type = "message"), type = "output")
+  out
+}
+
+
+# Progress bar shown only in interactive sessions when verbose is TRUE
+# @param n the number of steps
+# @param verbose TRUE or FALSE
+#
+# @return a progress bar or NULL
+
+pb_start <- function(n, verbose) {
+
+  if (isTRUE(verbose) && interactive()) utils::txtProgressBar(min = 0, max = n, style = 3) else NULL
+}
+
+pb_step <- function(pb, i) {
+
+  if (!is.null(pb)) utils::setTxtProgressBar(pb, i)
+}
+
+pb_end <- function(pb) {
+
+  if (!is.null(pb)) close(pb)
+}

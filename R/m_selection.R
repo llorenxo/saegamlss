@@ -13,6 +13,7 @@
 #' @param fix_dis A distribution to be tested even if is not selected within the ndis at step 1
 #' @param supp Suppress the warning in the three step. Default is TRUE
 #' @param seed The seed. Default is 123
+#' @param verbose If TRUE (default) a progress bar of the cross-validation is shown in interactive sessions and failed fits are reported
 #'
 #' @return An object of class "saegamlss", named results, with the results of each steps and the GAIC of all the tested distributions at step 1.
 #' @export
@@ -49,7 +50,7 @@
 
 m_selection <- function(sample, y, f_cov, kp = 2,
                         ndis = 3, R = 200, k = 7, type = "B", fix_dis = NULL,
-                        supp = TRUE, seed = 123) {
+                        supp = TRUE, seed = 123, verbose = TRUE) {
 
   if (!is.data.frame(sample)) stop("'sample' must be a data.frame")
   if (!is.character(y) || length(y) != 1) stop("'y' must be the name of the dependent variable")
@@ -61,6 +62,7 @@ m_selection <- function(sample, y, f_cov, kp = 2,
   if (!is.numeric(R) || length(R) != 1 || R < 1) stop("'R' must be a positive integer")
   if (!is.numeric(k) || length(k) != 1 || k < 2) stop("'k' must be an integer greater than 1")
   if (!is.numeric(kp) || length(kp) != 1 || kp <= 0) stop("'kp' must be a positive number")
+  if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) stop("'verbose' must be TRUE or FALSE")
 
   preserve_seed()
   set.seed(seed)
@@ -77,7 +79,7 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
 #step 1
 
-  res_step1 <- gamlss::fitDist(y, k=kp)
+  res_step1 <- quiet(gamlss::fitDist(y, k=kp))
   sel <- rownames(as.data.frame(res_step1$fits[1:ndis]))
   if (!is.null(fix_dis)) sel <- c(sel, fix_dis)
   sel <- unique(sel)
@@ -91,9 +93,9 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
     if ( identical(type, "B") ){
 
-    mod0 <- eval(bquote(gamlss::gamlss(y~1, data=s_data, family=.(sel[[j]]))))
+    mod0 <- eval(bquote(gamlss::gamlss(y~1, data=s_data, family=.(sel[[j]]), trace=FALSE)))
 
-    a <- gamlss::stepGAICAll.B(mod0,
+    a <- gamlss::stepGAICAll.B(mod0, trace = FALSE,
                                scope=list(lower=y~1,upper=f_cov))
 
 
@@ -138,9 +140,9 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
     } else {
 
-      mod0 <- eval(bquote(gamlss::gamlss(y ~1 , data=s_data , family=.(sel[[j]]))))
+      mod0 <- eval(bquote(gamlss::gamlss(y ~1 , data=s_data , family=.(sel[[j]]), trace=FALSE)))
 
-      a <- gamlss::stepGAICAll.A(mod0,
+      a <- gamlss::stepGAICAll.A(mod0, trace = FALSE,
                                  scope=list(lower=y~1,upper=f_cov))
 
 
@@ -191,7 +193,11 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
   a=matrix(ncol=length(sel), nrow=R)
 
+  pb <- pb_start(R, verbose)
+
   for (i in 1:R){
+
+    pb_step(pb, i)
 
         rand_i <- sample (k , nrow(s_data), replace=TRUE)
 
@@ -205,15 +211,15 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
       g3 <-tryCatch({
 
-        gamlss::gamlssCV(formula=f1, sigma.fo=f2,
+        quiet(gamlss::gamlssCV(formula=f1, sigma.fo=f2,
                          nu.fo=f3, tau.fo=f4,
                          data=as.data.frame(s_data),
                          method = mixed(100, 100),
-                         family=substitute(sel[j]),  rand=rand_i)
+                         family=substitute(sel[j]),  rand=rand_i))
 
       }, error = function(e) {
 
-        message("Cross-validation failed for distribution ", sel[j], " in loop ", i)
+        if (isTRUE(verbose)) message("Cross-validation failed for distribution ", sel[j], " in loop ", i)
 
         })
 
@@ -224,6 +230,8 @@ m_selection <- function(sample, y, f_cov, kp = 2,
       }
     }
   }
+
+  pb_end(pb)
 
   a <- a %>% as.data.frame()
   #a[is.nan.data.frame(a)] <- NA

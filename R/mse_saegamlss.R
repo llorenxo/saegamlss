@@ -11,6 +11,7 @@
 #' @param cov3 NULL (default) or a matrix with the covariates of nu, as for cov1
 #' @param cov4 NULL (default) or a matrix with the covariates of tau, as for cov1
 #' @param seed The seed. Default is 123
+#' @param verbose If TRUE (default) a progress bar is shown in interactive sessions
 #'
 #' @return an object of class "saegamlss" containing the MSE of the estimated parameter for each area
 #'         and all the values returned by est_saegamlss()
@@ -57,11 +58,12 @@
 #' @author Lorenzo Mori and Maria Rosaria Ferrante
 
 mse_saegamlss <- function(est, loop = 200, l = NULL, Iden = NULL,
-                          cov1 = NULL, cov2 = NULL, cov3 = NULL, cov4 = NULL, seed = 123) {
+                          cov1 = NULL, cov2 = NULL, cov3 = NULL, cov4 = NULL, seed = 123, verbose = TRUE) {
 
   if (!inherits(est, "saegamlss") || is.null(est$input_var$fit) || is.null(est$input_var$Dis)) stop("'est' must be an object returned by est_saegamlss()")
   if (!is.numeric(loop) || length(loop) != 1 || loop < 1) stop("'loop' must be a positive integer")
   if (!is.null(l) && (!is.list(l) || !all(sapply(l, is.function)))) stop("'l' must be NULL or contain the inverse link functions, e.g. c(identity, exp)")
+  if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) stop("'verbose' must be TRUE or FALSE")
   if (!is.null(Iden) && (!is.logical(Iden) || length(Iden) != 1 || is.na(Iden))) stop("'Iden' must be NULL, TRUE or FALSE")
 
   n_pop <- nrow(est$input_var$origindata) + nrow(est$input_var$nonsample)
@@ -129,6 +131,8 @@ mse_saegamlss <- function(est, loop = 200, l = NULL, Iden = NULL,
 
   gam <- est$input_var$fit
 
+
+  pb <- pb_start(loop, verbose)
 
   for (i in 1:loop) {
 
@@ -344,7 +348,8 @@ mse_saegamlss <- function(est, loop = 200, l = NULL, Iden = NULL,
       tau.fix = est$input_var$tau.fix,
       nu.fix = est$input_var$nu.fix,
       z = as.numeric(est$input_var$z),
-      seed = sample.int(.Machine$integer.max, 1)
+      seed = sample.int(.Machine$integer.max, 1),
+      verbose = FALSE
     )))
 
     dif1 <- rep(0, D)
@@ -375,8 +380,10 @@ mse_saegamlss <- function(est, loop = 200, l = NULL, Iden = NULL,
     } else {
       u <- u
     }
-    message("Processing mse loop ", u, " of ", loop)
+    pb_step(pb, i)
   }
+
+  pb_end(pb)
 
   MSE <- MSE / u
   mse <- mse / u

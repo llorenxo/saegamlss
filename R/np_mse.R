@@ -5,6 +5,7 @@
 #' @param est An object of class "saegamlss" obtained with \code{sa_p_index}
 #' @param ncomp The number of components of each household
 #' @param R The number of loops to be performed. Default is 200
+#' @param verbose If TRUE (default) a progress bar is shown in interactive sessions
 #'
 #'
 #'
@@ -29,12 +30,13 @@
 #'
 #' @author Lorenzo Mori and Maria Rosaria Ferrante
 
-np_mse <- function(est, ncomp,  R = 200){
+np_mse <- function(est, ncomp,  R = 200, verbose = TRUE){
 
   if (!inherits(est, "saegamlss") || is.null(est$input_var$index) || is.null(est$input_var$sample)) stop("'est' must be an object returned by sa_p_index()")
   if (!is.character(ncomp) || length(ncomp) != 1 || !ncomp %in% names(est$input_var$sample)) stop("'ncomp' must be the name of a variable of the sample used in sa_p_index()")
   if (any(est$input_var$sample[[ncomp]] < 1)) stop("the number of components must be at least 1 for each household")
   if (!is.numeric(R) || length(R) != 1 || R < 2) stop("'R' must be an integer greater than 1")
+  if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) stop("'verbose' must be TRUE or FALSE")
 
 
   preserve_seed()
@@ -78,9 +80,11 @@ np_mse <- function(est, ncomp,  R = 200){
   dif5 <- rep(0, l_sa)
 
 
+pb <- pb_start(R, verbose)
+
 for (t2 in 1:R){
 
-  message("Processing mse loop ", t2, " of ", R)
+  pb_step(pb, t2)
 
   s_b <- s2[1,]
   ss <- s2
@@ -121,7 +125,7 @@ for (t2 in 1:R){
 
 
 
-  predi <- predictAll(ga, data=s1, newdata=s1)
+  predi <- quiet(predictAll(ga, data=s1, newdata=s1))
 
   if (!is.null(predi$mu)) s1$mu_d <- predi$mu
   if (!is.null(predi$sigma)) s1$sigma_d <- predi$sigma
@@ -176,6 +180,8 @@ for (t2 in 1:R){
   dif5 <- rbind(dif5, theil_gamlss_boot[-1])
 
   }
+
+  pb_end(pb)
 
   dif3 <- as.data.frame(lapply(as.data.frame(dif3), as.numeric))
   dif4 <- as.data.frame(lapply(as.data.frame(dif4), as.numeric))

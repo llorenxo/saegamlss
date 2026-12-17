@@ -26,6 +26,7 @@
 #' @param id Unit id
 #' @param M Number of replicates. Default is 1
 #' @param seed The seed. Default is 123
+#' @param verbose If TRUE (default) a progress bar is shown in interactive sessions
 #'
 #' @import gamlss
 #' @import dplyr
@@ -61,7 +62,7 @@
 
 data_gen <- function(Ni, D, k, b1, x1, b2 = NULL, x2 = NULL, b3 = NULL, x3 = NULL, b4 = NULL, x4 = NULL,
                      xh = NULL, Dis, l, sigma = NULL, sigmah = NULL, sigmae = NULL, ty = NULL, costh = NULL,
-                     id = NULL, M = NULL, seed = 123) {
+                     id = NULL, M = NULL, seed = 123, verbose = TRUE) {
 
   preserve_seed()
   set.seed(seed)
@@ -119,9 +120,11 @@ data_gen <- function(Ni, D, k, b1, x1, b2 = NULL, x2 = NULL, b3 = NULL, x3 = NUL
 
   ym <- matrix(nrow = sum(Ni), ncol = M)
 
+  pb <- pb_start(M, verbose)
+
   for (i in 1:M) {
 
-    message("Generating ", i, " of ", M)
+    pb_step(pb, i)
     if (ty == "no") {
       sigma1 <- sigma[1]
 
@@ -279,6 +282,8 @@ data_gen <- function(Ni, D, k, b1, x1, b2 = NULL, x2 = NULL, b3 = NULL, x3 = NUL
     list.data[[i]] <- data
     names(list.data)[i] <- paste("dataset", i)
   }
+
+  pb_end(pb)
 
   attr(list.data, "class") <- c("saegamlss_pop", "saegamlss")
 

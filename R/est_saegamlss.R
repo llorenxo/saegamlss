@@ -18,6 +18,7 @@
 #' @param nu.fix 	A value to be fixed to 1 to obtain the Dagum distribution. Dist must be GB2
 #' @param z 	The Poverty line. Default is equal to 0.6 of the dependent variable
 #' @param seed The seed. Default is 123
+#' @param verbose If TRUE (default) a progress bar is shown in interactive sessions
 #'
 #'
 #' @return an object of class "saegamlss" which contains two list. The first list, named est has:
@@ -75,7 +76,7 @@
 est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
                           f3 = NULL, f4 = NULL, fdis, R = 50, Dis,
                           param = "both",
-                          tau.fix = NULL, nu.fix = NULL, z = NULL, seed = 123) {
+                          tau.fix = NULL, nu.fix = NULL, z = NULL, seed = 123, verbose = TRUE) {
 
   if (!is.data.frame(sample)) stop("'sample' must be a data.frame")
   if (!is.data.frame(nonsample)) stop("'nonsample' must be a data.frame")
@@ -96,6 +97,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
   if (!is.null(z) && (!is.numeric(z) || length(z) != 1)) stop("'z' must be a single numeric value")
   if (!is.null(tau.fix) && !is.null(nu.fix)) stop("only one of 'tau.fix' and 'nu.fix' can be used")
   if ((!is.null(tau.fix) || !is.null(nu.fix)) && count_arguments(Dis) - 1 != 4) stop("'tau.fix' and 'nu.fix' can be used only with a four-parameter distribution, e.g. GB2")
+  if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) stop("'verbose' must be TRUE or FALSE")
   if ("id" %in% names(sample) && "id" %in% names(nonsample) && any(sample$id %in% nonsample$id)) stop("'nonsample' must contain only non-sampled units")
 
   preserve_seed()
@@ -143,13 +145,17 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
                            trace = F, family = substitute(fdis), data = sample, method = mixed(100, 100)
     )
 
+    pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+
     yns <- data.frame(
-      "ys" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$mu),
+      "ys" = as.vector(pr$mu),
       "sa" = sa_n
     )
 
 
 
+
+    pb <- pb_start(R, verbose)
 
     for (x in 1:R) {
 
@@ -168,8 +174,11 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
       }
 
-      message("Processing estimation loop ", x, " of ", R)
+      pb_step(pb, x)
     }
+
+    pb_end(pb)
+
 
     ME <- ME / x
     HCR <- HCR / x
@@ -183,12 +192,16 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
                            method = mixed(100, 100)
     )
 
+    pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+
     yns <- data.frame(
-      "ys" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$mu),
-      "yss" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$sigma),
+      "ys" = as.vector(pr$mu),
+      "yss" = as.vector(pr$sigma),
       "sa" = sa_n
     )
 
+
+    pb <- pb_start(R, verbose)
 
     for (x in 1:R) {
 
@@ -207,8 +220,12 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
       }
 
-      message("Processing estimation loop ", x, " of ", R)
+      pb_step(pb, x)
     }
+
+
+    pb_end(pb)
+
 
 
     ME <- ME / x
@@ -223,15 +240,19 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
                            method = mixed(100, 100)
     )
 
+    pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+
     yns <- data.frame(
 
-      "ys" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$mu),
-      "yss" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$sigma),
-      "ysn" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$nu),
+      "ys" = as.vector(pr$mu),
+      "yss" = as.vector(pr$sigma),
+      "ysn" = as.vector(pr$nu),
       "sa" = sa_n
 
     )
 
+
+    pb <- pb_start(R, verbose)
 
     for (x in 1:R) {
       for (i in 1:D) {
@@ -248,9 +269,12 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
         if ( is.function(param) ) P[i] <- P[i] + param(samp1)
       }
 
-      message("Processing estimation loop ", x, " of ", R)
+      pb_step(pb, x)
 
     }
+
+    pb_end(pb)
+
 
     ME <- ME / x
     HCR <- HCR / x
@@ -265,14 +289,18 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
                            method = mixed(100, 100)
     )
 
+    pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+
     yns <- data.frame(
-      "ys" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$mu),
-      "yss" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$sigma),
-      "ysn" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$nu),
-      "yst" = as.vector(gamlss::predictAll(gam1, data = sample, newdata = nonsample)$tau),
+      "ys" = as.vector(pr$mu),
+      "yss" = as.vector(pr$sigma),
+      "ysn" = as.vector(pr$nu),
+      "yst" = as.vector(pr$tau),
       "sa" = sa_n
     )
 
+
+    pb <- pb_start(R, verbose)
 
     for (x in 1:R) {
 
@@ -290,9 +318,12 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
         if ( is.function(param) ) P[i] <- P[i] + param(samp1)
       }
 
-      message("Processing estimation loop ", x, " of ", R)
+      pb_step(pb, x)
 
       }
+
+     pb_end(pb)
+
 
      ME <- ME / x
      HCR <- HCR / x
