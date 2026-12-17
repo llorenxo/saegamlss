@@ -1,0 +1,42 @@
+bibentry(
+  bibtype  = "Article",
+  title    = "Small Area Estimation of Household Economic Indicators under Unit-Level Generalized Additive Models for Location, Scale and Shape",
+  author   = c(person("Lorenzo", "Mori"), person("Maria Rosaria", "Ferrante")),
+  journal  = "Journal of Survey Statistics and Methodology",
+  year     = "2025",
+  volume   = "13",
+  number   = "1",
+  pages    = "160--196",
+  doi      = "10.1093/jssam/smae038",
+  header   = "To cite the SAE-GAMLSS model and the parametric bootstrap MSE:"
+)
+
+bibentry(
+  bibtype  = "Article",
+  title    = "Small Area Estimation of Economic Inequality Indices Using GAMLSS in the Absence of Covariates",
+  author   = c(person("Lorenzo", "Mori"), person("Maria Rosaria", "Ferrante")),
+  journal  = "Journal of the Royal Statistical Society Series A: Statistics in Society",
+  year     = "2025",
+  doi      = "10.1093/jrsssa/qnaf141",
+  header   = "To cite the simplified SAE-GAMLSS for inequality indices and the non-parametric bootstrap MSE:"
+)
+
+bibentry(
+  bibtype  = "Article",
+  title    = "Estimating the Consumption-Based Carbon Footprint: A Small Area Model as a Tool for Place-Based Policies",
+  author   = c(person("Lorenzo", "Mori"), person("Maria Rosaria", "Ferrante")),
+  journal  = "Journal of the Royal Statistical Society Series C: Applied Statistics",
+  year     = "2025",
+  doi      = "10.1093/jrsssc/qlaf041",
+  header   = "For an application with the GB2 distribution:"
+)
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "saegamlss: Unit-Level Small Area Estimation using Generalized Additive Models for Location, Scale and Shape",
+  author   = c(person("Lorenzo", "Mori"), person("Maria Rosaria", "Ferrante")),
+  year     = "2025",
+  note     = paste("R package version", meta$Version),
+  url      = "https://github.com/llorenxo/saegamlss",
+  header   = "To cite the package:"
+)
