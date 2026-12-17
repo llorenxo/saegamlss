@@ -42,12 +42,12 @@ test_that("closed forms agree with sample indices", {
     if (atk) expect_equal(ind$P_Atkinson, ineq::Atkinson(x, parameter = 0.5), tolerance = 0.05)
   }
 
-  check_dist(gamlss.dist::rLOGNO(n, mu = 7, sigma = 0.6), "LOGNO", sigma = 0.6)
-  check_dist(gamlss.dist::rGA(n, mu = 1000, sigma = 0.8), "GA", mu = 1000, sigma = 0.8, atk = FALSE)
-  check_dist(gamlss.dist::rEXP(n, mu = 1000), "EXP", mu = 1000, atk = FALSE)
-  check_dist(gamlss.dist::rWEI(n, mu = 1000, sigma = 2), "WEI", mu = 1000, sigma = 2, atk = FALSE)
-  check_dist(gamlss.dist::rPARETO1o(n, mu = 1, sigma = 4), "PARETO1o", mu = 1, sigma = 4)
-  check_dist(gamlss.dist::rGB2(n, mu = 10, sigma = 1.9, nu = 1.7, tau = 1.8), "GB2",
+  check_dist(rLOGNO(n, mu = 7, sigma = 0.6), "LOGNO", sigma = 0.6)
+  check_dist(rGA(n, mu = 1000, sigma = 0.8), "GA", mu = 1000, sigma = 0.8, atk = FALSE)
+  check_dist(rEXP(n, mu = 1000), "EXP", mu = 1000, atk = FALSE)
+  check_dist(rWEI(n, mu = 1000, sigma = 2), "WEI", mu = 1000, sigma = 2, atk = FALSE)
+  check_dist(rPARETO1o(n, mu = 1, sigma = 4), "PARETO1o", mu = 1, sigma = 4)
+  check_dist(rGB2(n, mu = 10, sigma = 1.9, nu = 1.7, tau = 1.8), "GB2",
              mu = 10, sigma = 1.9, nu = 1.7, tau = 1.8)
 })
 
