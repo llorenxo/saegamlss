@@ -146,6 +146,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
     )
 
     pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+    pr <- fill_out_of_sample(pr, gam1, fdis, list(f1, f2, f3, f4), nonsample)
 
     yns <- data.frame(
       "ys" = as.vector(pr$mu),
@@ -193,6 +194,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
     )
 
     pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+    pr <- fill_out_of_sample(pr, gam1, fdis, list(f1, f2, f3, f4), nonsample)
 
     yns <- data.frame(
       "ys" = as.vector(pr$mu),
@@ -241,6 +243,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
     )
 
     pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+    pr <- fill_out_of_sample(pr, gam1, fdis, list(f1, f2, f3, f4), nonsample)
 
     yns <- data.frame(
 
@@ -290,6 +293,7 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
     )
 
     pr <- quiet(gamlss::predictAll(gam1, data = sample, newdata = nonsample))
+    pr <- fill_out_of_sample(pr, gam1, fdis, list(f1, f2, f3, f4), nonsample)
 
     yns <- data.frame(
       "ys" = as.vector(pr$mu),

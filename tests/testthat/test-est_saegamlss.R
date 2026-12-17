@@ -46,14 +46,19 @@ test_that("areas without sampled units are estimated", {
 test_that("est_saegamlss checks its arguments", {
 
   ns <- nonsample_data()
-  args <- list(sample = s_data, nonsample = ns, y_dip = "y", sa = "sa",
-               f1 = y ~ x1 + random(sa), fdis = NO, Dis = rNO, R = 2, verbose = FALSE)
+  call_est <- function(...) {
+    args <- list(sample = s_data, nonsample = ns, y_dip = "y", sa = "sa",
+                 f1 = y ~ x1 + random(sa), fdis = NO, Dis = rNO, R = 2, verbose = FALSE)
+    new <- list(...)
+    args[names(new)] <- new
+    do.call(est_saegamlss, args)
+  }
 
-  expect_error(do.call(est_saegamlss, utils::modifyList(args, list(nonsample = rbind(ns, s_data[1, names(ns)])))), "only non-sampled units")
-  expect_error(do.call(est_saegamlss, utils::modifyList(args, list(param = "Mean"))), "'param'")
-  expect_error(do.call(est_saegamlss, utils::modifyList(args, list(y_dip = "z"))), "not found")
-  expect_error(do.call(est_saegamlss, utils::modifyList(args, list(sa = "area"))), "not found")
-  expect_error(do.call(est_saegamlss, utils::modifyList(args, list(tau.fix = 1))), "four-parameter")
-  expect_error(do.call(est_saegamlss, utils::modifyList(args, list(R = 0))), "'R'")
-  expect_error(do.call(est_saegamlss, utils::modifyList(args, list(verbose = NA))), "'verbose'")
+  expect_error(call_est(nonsample = rbind(ns, s_data[1, names(ns)])), "only non-sampled units")
+  expect_error(call_est(param = "Mean"), "'param'")
+  expect_error(call_est(y_dip = "z"), "not found")
+  expect_error(call_est(sa = "area"), "not found")
+  expect_error(call_est(tau.fix = 1), "four-parameter")
+  expect_error(call_est(R = 0), "'R'")
+  expect_error(call_est(verbose = NA), "'verbose'")
 })

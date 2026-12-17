@@ -158,3 +158,36 @@ pb_end <- function(pb) {
 
   if (!is.null(pb)) close(pb)
 }
+
+
+# Predictions for units of areas without sampled units, from the fixed part of the model
+# @param pr the list returned by predictAll
+# @param gam the fitted gamlss object
+# @param fdis the distribution family
+# @param fs the list of formulas of mu, sigma, nu and tau
+# @param newdata the non-sampled units
+#
+# @return pr with the missing predictions replaced
+
+fill_out_of_sample <- function(pr, gam, fdis, fs, newdata) {
+
+  fam <- if (is.function(fdis)) fdis() else fdis
+  pars <- c("mu", "sigma", "nu", "tau")
+
+  for (k in seq_along(pars)) {
+
+    p <- pars[k]
+
+    if (is.null(pr[[p]]) || !anyNA(pr[[p]])) next
+
+    coefs <- gam[[paste0(p, ".coefficients")]]
+    coefs <- coefs[!grepl("random\\(", names(coefs)) & !is.na(coefs)]
+    miss <- is.na(pr[[p]])
+
+    mm <- fixed_design(fs[[k]], newdata[miss, , drop = FALSE], coefs)
+
+    pr[[p]][miss] <- fam[[paste0(p, ".linkinv")]](as.vector(mm %*% coefs))
+  }
+
+  pr
+}

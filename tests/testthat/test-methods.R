@@ -39,7 +39,7 @@ test_that("export_saegamlss writes the results", {
 
   f2 <- tempfile(fileext = ".dta")
   export_saegamlss(est, f2)
-  expect_equal(haven::read_dta(f2)$Mean, est$estimates$Mean)
+  expect_equal(as.numeric(haven::read_dta(f2)$Mean), est$estimates$Mean)
 })
 
 test_that("comparison plots return ggplot objects", {
