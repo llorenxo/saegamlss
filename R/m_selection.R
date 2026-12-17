@@ -48,7 +48,7 @@
 #' @author Lorenzo Mori and Maria Rosaria Ferrante
 
 m_selection <- function(sample, y, f_cov, kp = 2,
-                        ndis = 3, R = 200, k = 7, type = NULL, fix_dis = NULL,
+                        ndis = 3, R = 200, k = 7, type = "B", fix_dis = NULL,
                         supp = TRUE, seed = 123) {
 
   set.seed(seed)
@@ -85,38 +85,38 @@ m_selection <- function(sample, y, f_cov, kp = 2,
                                scope=list(lower=y~1,upper=f_cov))
 
 
-    if(!is.null(a$mu.coefficients)){
+    if(length(a$mu.coefficients) > 1){
 
       "mu_f"= stats::as.formula(paste("y~",
                                paste(names(a$mu.coefficients)
                                      [2:length(a$mu.coefficients)],
                                      collapse = " + ")))
     } else {
-      "mu_f"=NULL
+      "mu_f"=if (is.null(a$mu.coefficients)) NULL else y ~ 1
     }
-    if (!is.null(a$sigma.coefficients)){
+    if (length(a$sigma.coefficients) > 1){
       "sigma_f"= stats::as.formula(paste("y~",
                                   paste(names(a$sigma.coefficients)
                                         [2:length(a$sigma.coefficients)],
                                         collapse = " + ")))
     } else {
-      "sigma_f"=NULL
+      "sigma_f"=if (is.null(a$sigma.coefficients)) NULL else y ~ 1
     }
-    if (!is.null(a$nu.coefficients)){
+    if (length(a$nu.coefficients) > 1){
       "nu_f"=stats::as.formula(paste("y~",
                               paste(names(a$nu.coefficients)
                                     [2:length(a$nu.coefficients)],
                                     collapse = " + ")))
     } else {
-      "nu_f"=NULL
+      "nu_f"=if (is.null(a$nu.coefficients)) NULL else y ~ 1
     }
-    if (!is.null(a$tau.coefficients)){
+    if (length(a$tau.coefficients) > 1){
       "tau_f"=stats::as.formula(paste("y~",
                                paste(names(a$tau.coefficients)
                                      [2:length(a$tau.coefficients)],
                                      collapse = " + ")))
     } else {
-      "tau_f"=NULL
+      "tau_f"=if (is.null(a$tau.coefficients)) NULL else y ~ 1
     }
 
 
@@ -128,43 +128,43 @@ m_selection <- function(sample, y, f_cov, kp = 2,
 
       mod0 <- eval(bquote(gamlss::gamlss(y ~1 , data=s_data , family=.(sel[[j]]))))
 
-      a <- gamlss::stepGAICAll.B(mod0,
+      a <- gamlss::stepGAICAll.A(mod0,
                                  scope=list(lower=y~1,upper=f_cov))
 
 
 
-      if(!is.null(a$mu.coefficients)){
+      if(length(a$mu.coefficients) > 1){
 
         "mu_f"= stats::as.formula(paste("y~",
                                paste(names(a$mu.coefficients)
                                      [2:length(a$mu.coefficients)],
                                      collapse = " + ")))
       } else {
-        "mu_f"=NULL
+        "mu_f"=if (is.null(a$mu.coefficients)) NULL else y ~ 1
       }
-      if (!is.null(a$sigma.coefficients)){
+      if (length(a$sigma.coefficients) > 1){
         "sigma_f"= stats::as.formula(paste("y~",
                                   paste(names(a$sigma.coefficients)
                                         [2:length(a$sigma.coefficients)],
                                         collapse = " + ")))
       } else {
-        "sigma_f"=NULL
+        "sigma_f"=if (is.null(a$sigma.coefficients)) NULL else y ~ 1
       }
-      if (!is.null(a$nu.coefficients)){
+      if (length(a$nu.coefficients) > 1){
         "nu_f"=stats::as.formula(paste("y~",
                               paste(names(a$nu.coefficients)
                                     [2:length(a$nu.coefficients)],
                                     collapse = " + ")))
       } else {
-        "nu_f"=NULL
+        "nu_f"=if (is.null(a$nu.coefficients)) NULL else y ~ 1
       }
-      if (!is.null(a$tau.coefficients)){
+      if (length(a$tau.coefficients) > 1){
         "tau_f"=stats::as.formula(paste("y~",
                                paste(names(a$tau.coefficients)
                                      [2:length(a$tau.coefficients)],
                                      collapse = " + ")))
       } else {
-        "tau_f"=NULL
+        "tau_f"=if (is.null(a$tau.coefficients)) NULL else y ~ 1
       }
 
 
