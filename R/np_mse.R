@@ -165,9 +165,9 @@ for (t2 in 1:R){
 
   }
 
-  dif3 <- rbind(dif3, (atkinson_gamlss_boot[-1] - est$Atkinson)^2)
-  dif4 <- rbind(dif4, (gini_gamlss_boot[-1] - est$Gini)^2)
-  dif5 <- rbind(dif5, (theil_gamlss_boot[-1] - est$Theil)^2)
+  dif3 <- rbind(dif3, atkinson_gamlss_boot[-1])
+  dif4 <- rbind(dif4, gini_gamlss_boot[-1])
+  dif5 <- rbind(dif5, theil_gamlss_boot[-1])
 
   }
 
@@ -179,44 +179,44 @@ for (t2 in 1:R){
   if (index == "all"){
 
   result <- data.frame("Gini.Est" = est$Gini,
-                       "Gini.MSE" = colMeans(dif4[-1,]),
-                       "Gini.SD" = sqrt(colMeans(dif4[-1,])),
-                       "Gini.CV" = sqrt(colMeans(dif4[-1,]))/abs(est$Gini),
+                       "Gini.MSE" = apply(dif4[-1,], 2, stats::var),
+                       "Gini.SD" = sqrt(apply(dif4[-1,], 2, stats::var)),
+                       "Gini.CV" = sqrt(apply(dif4[-1,], 2, stats::var))/abs(est$Gini),
                        "Theil.Est" = est$Theil,
-                       "Theil.MSE" = colMeans(dif5[-1,]),
-                       "Theil.SD" = sqrt(colMeans(dif5[-1,])),
-                       "Theil.CV" = sqrt(colMeans(dif5[-1,]))/abs(est$Theil),
+                       "Theil.MSE" = apply(dif5[-1,], 2, stats::var),
+                       "Theil.SD" = sqrt(apply(dif5[-1,], 2, stats::var)),
+                       "Theil.CV" = sqrt(apply(dif5[-1,], 2, stats::var))/abs(est$Theil),
                        "Atkinson.Est" = est$Atkinson,
-                       "Atkinson.MSE" = colMeans(dif3[-1,]),
-                       "Atkinson.SD" = sqrt(colMeans(dif3[-1,])),
-                       "Atkinson.CV" = sqrt(colMeans(dif3[-1,]))/abs(est$Atkinson)
+                       "Atkinson.MSE" = apply(dif3[-1,], 2, stats::var),
+                       "Atkinson.SD" = sqrt(apply(dif3[-1,], 2, stats::var)),
+                       "Atkinson.CV" = sqrt(apply(dif3[-1,], 2, stats::var))/abs(est$Atkinson)
                        )
 
 
   } else if (index=="Gini"){
 
   result <- data.frame("Gini.Est" = est$Gini,
-                       "Gini.MSE" = colMeans(dif4[-1,]),
-                       "Gini.SD" = sqrt(colMeans(dif4[-1,])),
-                       "Gini.CV" = sqrt(colMeans(dif4[-1,]))/abs(est$Gini)
+                       "Gini.MSE" = apply(dif4[-1,], 2, stats::var),
+                       "Gini.SD" = sqrt(apply(dif4[-1,], 2, stats::var)),
+                       "Gini.CV" = sqrt(apply(dif4[-1,], 2, stats::var))/abs(est$Gini)
                       )
 
 
   } else if (index=="Theil"){
 
   result <- data.frame("Theil.Est" = est$Theil,
-                        "Theil.MSE" = colMeans(dif5[-1,]),
-                        "Theil.SD" = sqrt(colMeans(dif5[-1,])),
-                        "Theil.CV" = sqrt(colMeans(dif5[-1,]))/abs(est$Theil)
+                        "Theil.MSE" = apply(dif5[-1,], 2, stats::var),
+                        "Theil.SD" = sqrt(apply(dif5[-1,], 2, stats::var)),
+                        "Theil.CV" = sqrt(apply(dif5[-1,], 2, stats::var))/abs(est$Theil)
                         )
 
 
   } else {
 
   result <- data.frame("Atkinson.Est" = est$Atkinson,
-                       "Atkinson.MSE" = colMeans(dif3[-1,]),
-                       "Atkinson.SD" = sqrt(colMeans(dif3[-1,])),
-                       "Atkinson.CV" = sqrt(colMeans(dif3[-1,]))/abs(est$Atkinson)
+                       "Atkinson.MSE" = apply(dif3[-1,], 2, stats::var),
+                       "Atkinson.SD" = sqrt(apply(dif3[-1,], 2, stats::var)),
+                       "Atkinson.CV" = sqrt(apply(dif3[-1,], 2, stats::var))/abs(est$Atkinson)
                         )
 
 
