@@ -4,12 +4,12 @@
 #'
 #' @param x An object of class "saegamlss"
 #' @param file The path of the file to be written
-#' @param format The output format: "csv", "csv2" (semicolon separator and decimal comma), "tsv", "txt", "xlsx", "rds", "rdata", "json", "tex", "html", "dta" (Stata), "sav" (SPSS) or "xpt" (SAS transport file). Default is NULL, i.e. the format is taken from the extension of \code{file}
+#' @param format The output format: "csv", "csv2" (semicolon separator and decimal comma), "tsv", "txt", "rds", "rdata", "tex", "html", "dta" (Stata), "sav" (SPSS) or "xpt" (SAS transport file). Default is NULL, i.e. the format is taken from the extension of \code{file}
 #' @param n The population to be exported. To be defined only for objects obtained with data_gen(). Default is 1
 #' @param overwrite If TRUE an existing file is overwritten. Default is FALSE
 #' @param ... Other parameters passed to the writing function
 #'
-#' @details The results are first transformed with \code{as.data.frame()}. Formats "xlsx", "json", "dta", "sav" and "xpt" require the packages writexl, jsonlite and haven. For "dta", "sav" and "xpt" the dots in the variable names are replaced by underscores, as required by Stata, SPSS and SAS.
+#' @details The results are first transformed with \code{as.data.frame()}. Formats "dta", "sav" and "xpt" require the package haven. For "dta", "sav" and "xpt" the dots in the variable names are replaced by underscores, as required by Stata, SPSS and SAS.
 #'
 #' @return The path of the written file, invisibly
 #' @export
@@ -34,7 +34,7 @@
 
 export_saegamlss <- function(x, file, format = NULL, n = 1, overwrite = FALSE, ...){
 
-  formats <- c("csv", "csv2", "tsv", "txt", "xlsx", "rds", "rdata", "json",
+  formats <- c("csv", "csv2", "tsv", "txt", "rds", "rdata",
                "tex", "html", "dta", "sav", "xpt")
 
   if (!inherits(x, "saegamlss")) stop("'x' must be an object of class \"saegamlss\"")
@@ -47,7 +47,7 @@ export_saegamlss <- function(x, file, format = NULL, n = 1, overwrite = FALSE, .
 
     if (ext == "") stop("'file' has no extension: specify 'format'")
 
-    format <- switch(ext, "rda" = "rdata", "xls" = "xlsx", ext)
+    format <- switch(ext, "rda" = "rdata", ext)
 
   } else {
 
@@ -58,8 +58,7 @@ export_saegamlss <- function(x, file, format = NULL, n = 1, overwrite = FALSE, .
   if (file.exists(file) && !isTRUE(overwrite)) stop("the file '", file, "' already exists: use overwrite = TRUE")
   if (!dir.exists(dirname(file))) stop("the directory '", dirname(file), "' does not exist")
 
-  pkg <- switch(format, "xlsx" = "writexl", "json" = "jsonlite",
-                "dta" = "haven", "sav" = "haven", "xpt" = "haven", NULL)
+  pkg <- switch(format, "dta" = "haven", "sav" = "haven", "xpt" = "haven", NULL)
 
   if (!is.null(pkg) && !requireNamespace(pkg, quietly = TRUE)) stop("the package '", pkg, "' is required for the format \"", format, "\": install.packages(\"", pkg, "\")")
 
@@ -85,10 +84,8 @@ export_saegamlss <- function(x, file, format = NULL, n = 1, overwrite = FALSE, .
          "csv2" = utils::write.csv2(data, file = file, row.names = FALSE, ...),
          "tsv" = utils::write.table(data, file = file, sep = "\t", row.names = FALSE, quote = FALSE, ...),
          "txt" = utils::write.table(data, file = file, row.names = FALSE, ...),
-         "xlsx" = writexl::write_xlsx(data, path = file, ...),
          "rds" = saveRDS(data, file = file, ...),
          "rdata" = save(data, file = file, ...),
-         "json" = jsonlite::write_json(data, path = file, digits = NA, pretty = TRUE, ...),
          "tex" = print(xtable::xtable(data, ...), type = "latex", file = file, include.rownames = FALSE),
          "html" = print(xtable::xtable(data, ...), type = "html", file = file, include.rownames = FALSE),
          "dta" = haven::write_dta(data, path = file, ...),
