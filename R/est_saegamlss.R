@@ -79,7 +79,14 @@ est_saegamlss <- function(sample, nonsample, y_dip, sa, f1, f2 = NULL,
 
   set.seed(seed)
 
-  sample[[sa]] = sample[[sa]] %>% as.factor()
+  if (is.factor(sample[[sa]])) {
+
+    sample[[sa]] = factor(sample[[sa]], levels = union(levels(sample[[sa]]), unique(as.vector(nonsample[[sa]]))))
+
+  } else {
+
+    sample[[sa]] = factor(sample[[sa]], levels = sort(unique(c(sample[[sa]], as.vector(nonsample[[sa]])))))
+  }
   sa_name = sa
   n_sa <-  levels (sample[[sa]])
   Ni <- table(factor(nonsample[[sa]], levels = n_sa)) %>% as.vector()
