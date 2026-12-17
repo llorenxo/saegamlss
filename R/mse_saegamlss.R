@@ -172,6 +172,11 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
     lln <- length(gam$nu.coefficients)
     llt <- length(gam$tau.coefficients)
 
+    cm <- gam$mu.coefficients[!grepl("random\\(", names(gam$mu.coefficients))]
+    cs <- gam$sigma.coefficients[!grepl("random\\(", names(gam$sigma.coefficients))]
+    cn <- gam$nu.coefficients[!grepl("random\\(", names(gam$nu.coefficients))]
+    ct <- gam$tau.coefficients[!grepl("random\\(", names(gam$tau.coefficients))]
+
     if (length(l) == 1) {
       l1 <- l[[1]]
     } else if (length(l) == 2) {
@@ -188,7 +193,7 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
       l4 <- l[[4]]
     }
 
-    mu_star <- l1(as.matrix(mm) %*% as.vector(gam$mu.coefficients[1:(llm - 1)]) + sm)
+    mu_star <- l1(as.matrix(mm) %*% as.vector(cm) + sm)
 
     if (np > 1) {
 
@@ -210,15 +215,15 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
         if (Iden == TRUE) {
 
           if (is.na(as.character(gam$sigma.coefficients)[lls]) == TRUE) {
-            sigma_star <- l2(as.matrix(ms) %*% as.vector(gam$sigma.coefficients[1:(lls - 1)]) + ss) * gamlss::getSmo(gam)$sige
+            sigma_star <- l2(as.matrix(ms) %*% as.vector(cs) + ss) * gamlss::getSmo(gam)$sige
           } else {
-            sigma_star <- l2(as.matrix(ms) %*% as.vector(gam$sigma.coefficients[1:(lls)]) + ss) * gamlss::getSmo(gam)$sige
+            sigma_star <- l2(as.matrix(ms) %*% as.vector(cs) + ss) * gamlss::getSmo(gam)$sige
           }
         } else {
           if (is.na(as.character(gam$sigma.coefficients)[lls]) == TRUE) {
-            sigma_star <- l2(as.matrix(ms) %*% as.vector(gam$sigma.coefficients[1:(lls - 1)]) + ss)
+            sigma_star <- l2(as.matrix(ms) %*% as.vector(cs) + ss)
           } else {
-            sigma_star <- l2(as.matrix(ms) %*% as.vector(gam$sigma.coefficients[1:(lls)]) + ss)
+            sigma_star <- l2(as.matrix(ms) %*% as.vector(cs) + ss)
           }
         }
       }
@@ -235,9 +240,9 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
       } else {
 
         if (is.na(as.character(gam$nu.coefficients)[lln]) == TRUE) {
-          nu_star <- l3(as.matrix(mn) %*% as.vector(gam$nu.coefficients[1:(lln - 1)]) + sn)
+          nu_star <- l3(as.matrix(mn) %*% as.vector(cn) + sn)
         } else {
-          nu_star <- l3(as.matrix(mn) %*% as.vector(gam$nu.coefficients[1:(lln)]) + sn)
+          nu_star <- l3(as.matrix(mn) %*% as.vector(cn) + sn)
         }
 
       }
@@ -249,9 +254,9 @@ mse_saegamlss <- function(est, loop = 200, l, Iden = FALSE,
         tau_star <- stats::fitted(gam, "tau")[1]
       } else {
         if (is.na(as.character(gam$tau.coefficients)[llt]) == TRUE) {
-          tau_star <- l4(as.matrix(mt) %*% as.vector(gam$tau.coefficients[1:(llt - 1)]) + st)
+          tau_star <- l4(as.matrix(mt) %*% as.vector(ct) + st)
         } else {
-          tau_star <- l4(as.matrix(mt) %*% as.vector(gam$tau.coefficients[1:(llt)]) + st)
+          tau_star <- l4(as.matrix(mt) %*% as.vector(ct) + st)
         }
       }
     }
