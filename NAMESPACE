@@ -24,7 +24,6 @@ importFrom(ggplot2,
   geom_line,
   ggplot
 )
-importFrom(mase,horvitzThompson)
 importFrom(nlme,ranef)
 importFrom(stats,
   cor,
@@ -35,5 +34,4 @@ importFrom(stats,
   rnorm,
   setNames
 )
-importFrom(tidyr,pivot_longer)
 importFrom(xtable,xtable)

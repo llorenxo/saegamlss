@@ -15,16 +15,14 @@ Suggests:
     rmarkdown,
     haven,
     ineq,
+    mase,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Imports: 
     dplyr,
-    mase,
     stats,
     tools,
     utils,
-    GB2,
-    tidyr,
     ggplot2, 
     nlme, 
     xtable

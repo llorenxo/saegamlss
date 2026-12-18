@@ -55,7 +55,7 @@ p_index  <- function (mu = NULL, sigma = NULL, nu = NULL,
 
     } else if (fdis=="GB2"){
 
-      gini <- GB2::gini.gb2(shape1=sigma, shape2=nu, shape3=tau)
+      gini <- gini.gb2(mu=mu, sigma=sigma, nu=nu, tau=tau)
       theil <- theil.gb2(mu=mu, sigma=sigma, nu=nu, tau=tau)
       atkinson  <- atkinson.gb2(mu=mu, sigma=sigma, nu=nu, tau=tau, epsilon=epsilon)
 
@@ -95,7 +95,7 @@ p_index  <- function (mu = NULL, sigma = NULL, nu = NULL,
 
     } else if (fdis=="GB2"){
 
-      gini <- GB2::gini.gb2(shape1=sigma, shape2=nu, shape3=tau)
+      gini <- gini.gb2(mu=mu, sigma=sigma, nu=nu, tau=tau)
 
     }else if (fdis=="EXP"){
 

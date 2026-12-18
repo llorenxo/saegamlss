@@ -140,7 +140,7 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
 
   sa = rep(1:l, each=ncol(data))
 
-  data = as.data.frame(tidyr::pivot_longer(data, everything(), names_to = "Column", values_to = "Value"))
+  data = data.frame("Column" = rep(colnames(data), times = nrow(data)), "Value" = as.vector(t(as.matrix(data))))
 
   colnames(data)[1]="Estimator"
   data$sa=sa
@@ -237,7 +237,7 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
 
     sa = rep(1:l, each=ncol(data))
 
-    data = as.data.frame(tidyr::pivot_longer(data, everything(), names_to = "Column", values_to = "Value"))
+    data = data.frame("Column" = rep(colnames(data), times = nrow(data)), "Value" = as.vector(t(as.matrix(data))))
 
     colnames(data)[1]="Estimator"
     data$sa=sa

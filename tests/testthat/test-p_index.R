@@ -25,6 +25,8 @@ test_that("GB2 Atkinson index is continuous in epsilon = 1", {
   expect_equal(a1, a2, tolerance = 1e-5)
   expect_equal(p_index(mu = 10, sigma = 1.9, nu = 1.7, tau = 1.8, fdis = "GB2", index = "Atkinson",
                        epsilon = 0.5)$index$P_Atkinson, 0.1033966, tolerance = 1e-6)
+  expect_equal(p_index(mu = 10, sigma = 1.9, nu = 1.7, tau = 1.8, fdis = "GB2", index = "Gini")$index$P_Gini,
+               0.3548687, tolerance = 1e-6)
 })
 
 test_that("closed forms agree with sample indices", {
