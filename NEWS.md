@@ -31,6 +31,7 @@
 * `print()` method.
 * `xtable()` method, replacing `xtable_saegamlss()`.
 * `as.data.frame()` includes the area column `sa`.
+* `plot()` for simulated populations draws the histogram and the correlation matrix with ggplot2.
 * `plot()` types `"ci"`, `"cv"` and `"est"` compare SAE-GAMLSS and direct estimates, with areas sorted by sample size.
 * `export_saegamlss()` writes the results in csv, tsv, txt, rds, RData, tex, html, Stata, SPSS and SAS transport formats.
 
@@ -39,5 +40,7 @@
 * Argument `verbose` with a progress bar; the output printed by gamlss is suppressed.
 * Input checks with informative error messages in all exported functions.
 * The functions do not change the state of the user's random number generator.
-* `dplyr`, `splitstackshape` and `mase` are in Imports; `acid` is no longer required.
+* The package imports only `dplyr`, `ggplot2`, `nlme` and `xtable`, besides `gamlss`.
+* `direct_HT()` computes the Horvitz-Thompson estimator and its variance internally, matching areas and population sizes in the order of the sorted areas.
+* The Gini index of the GB2 distribution is computed by numerical integration of the survival function.
 * Vignette and test suite.
