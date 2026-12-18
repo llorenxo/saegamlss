@@ -33,10 +33,10 @@ data <- dep.y[[1]]
 #
 # sample data with a sample fraction of 0.1
 #
-library(splitstackshape)
 # sample data
 #
-sample <- stratified(data, "sa", size = 0.1)
+sample <- data[unlist(lapply(split(seq_len(nrow(data)), data$sa),
+                               function(i) sample(i, ceiling(0.1 * length(i))))), ]
 # nonsample data
 #
 nonsample <- subset(data, !(data$id\%in\%sample$id))
@@ -63,10 +63,10 @@ data <- dep.y[[1]]
 #
 # sample data with a sample fraction of 0.5
 #
-library(splitstackshape)
 # sample data
 #
-sample <- stratified(data, "sa", size = 0.5)
+sample <- data[unlist(lapply(split(seq_len(nrow(data)), data$sa),
+                               function(i) sample(i, ceiling(0.5 * length(i))))), ]
 # nonsample data
 #
 nonsample <- subset(data, !(data$id\%in\%sample$id))

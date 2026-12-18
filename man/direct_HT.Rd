@@ -28,7 +28,7 @@ direct_HT(
 
 \item{pi2}{A square matrix of the joint inclusion probabilities. Needed for the "LinHT" variance estimator}
 
-\item{N}{A numeric value of the population size for each area. If NULL, it is estimated with the sum of the inverse of the pis}
+\item{N}{A numeric vector with the population size of each area, in the order of the sorted areas. If NULL, it is estimated with the sum of the inverse of the pis}
 
 \item{var_est}{A logical indicating whether or not to compute a variance estimator. Default is TRUE}
 
