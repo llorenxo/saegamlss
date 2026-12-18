@@ -32,7 +32,7 @@
 
 coef.saegamlss <- function (object, parameters = c("mu", "sigma", "nu", "tau"), ...) {
 
-  results <- object %>% as.list() %>% purrr::pluck("input_var")
+  results <- unclass(object)[["input_var"]]
 
 
   if ("mu" %in% parameters) data_mu <- data.frame("Variables" = gsub("\\(([^)]+)\\)", "\\1", names(results$fit$mu.coefficients)), "Est_mu" = results$fit$mu.coefficients) %>% na.omit()

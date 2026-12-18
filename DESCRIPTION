@@ -19,20 +19,13 @@ Suggests:
 VignetteBuilder: knitr
 Imports: 
     dplyr,
-    splitstackshape,
     mase,
     stats,
     tools,
     utils,
-    pracma,
     GB2,
-    methods,
     tidyr,
     ggplot2, 
-    ggcorrplot, 
-    gridExtra, 
-    grid, 
-    purrr, 
     nlme, 
     xtable
 Config/testthat/edition: 3

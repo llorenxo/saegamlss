@@ -19,16 +19,13 @@ export(sa_p_index)
 export(xtable)
 import(dplyr)
 import(gamlss)
-import(splitstackshape)
 importFrom(ggplot2,
   aes,
   geom_line,
   ggplot
 )
 importFrom(mase,horvitzThompson)
-importFrom(methods,new)
 importFrom(nlme,ranef)
-importFrom(purrr,pluck)
 importFrom(stats,
   cor,
   density,

@@ -2,7 +2,7 @@
 
 
 gini.logno <- function(sigma){
-  gini <- pracma::erf(sigma/2)
+  gini <- 2 * stats::pnorm(sigma / sqrt(2)) - 1
   return(gini)
 }
 

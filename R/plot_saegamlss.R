@@ -37,11 +37,11 @@
 #'
 #' # sample data with a sample fraction of 0.1
 #'
-#' library(splitstackshape)
 #'
 #' #sample data
 #'
-#' sample <- stratified(data, "sa", size = 0.1)
+#' sample <- data[unlist(lapply(split(seq_len(nrow(data)), data$sa),
+#'                                function(i) sample(i, ceiling(0.1 * length(i))))), ]
 #'
 #' # nonsample data
 #' #
@@ -169,32 +169,25 @@ plot.saegamlss <- function(x, compare.Gini = NULL,
            ggplot2::xlab("y") +
            ggplot2::ggtitle("")
 
-    # Calculate the correlation matrix excluding the last two columns
-
     correlation_matrix <- cor(data[, setdiff(names(data), c("sa", "id")), drop = FALSE])
 
-    # Create correlation plot using ggcorrplot
+    corr_data <- data.frame("Var1" = rep(rownames(correlation_matrix), ncol(correlation_matrix)),
+                            "Var2" = rep(colnames(correlation_matrix), each = nrow(correlation_matrix)),
+                            "value" = as.vector(correlation_matrix))
 
-    p2 <- ggcorrplot::ggcorrplot(correlation_matrix,
-                                 method = "circle",
-                                 type = "full",
-                                 lab_size = 3,  # Adjust size of the correlation coefficient labels
-                                 tl.cex = 0.7,  # Adjust text label size for axis
-                                 tl.srt = 45,  # Rotate the text labels for readability
-                                 tl.col = "black") + ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, vjust = 1,
-                                                                                                        hjust = 1, size = 9),
-                                                           axis.text.y = ggplot2::element_text(size = 9))
+    p2 <- ggplot2::ggplot(corr_data, ggplot2::aes(x = Var1, y = Var2, fill = value)) +
+          ggplot2::geom_tile(color = "white") +
+          ggplot2::geom_text(ggplot2::aes(label = round(value, 2)), size = 3) +
+          ggplot2::scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B", limits = c(-1, 1)) +
+          ggplot2::labs(x = NULL, y = NULL, fill = "Correlation",
+                        title = paste("Correlation matrix - Population", i)) +
+          ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, vjust = 0.5, hjust = 1))
 
-    # Combine the histogram and correlation plot using gridExtra
+    print(p1 + ggplot2::ggtitle(paste("Histogram - Population", i)))
+    if (interactive()) readline("Press Enter for the correlation matrix")
+    print(p2)
 
-    combined_plot <- gridExtra::grid.arrange(p1, p2, ncol = 2,
-                                             top = grid::textGrob(paste("Histogram and Correlation Matrix - Population", i),
-                                                                  gp = grid::gpar(fontsize = 14, fontface = "bold")))
-
-      if (length(x)>1){
-      cat("Press Enter for the next population")
-      readline()
-      }
+      if (length(x) > 1 && i < min(length(x), 5) && interactive()) readline("Press Enter for the next population")
     }
     if (length(x)>5) print(paste("Omitted", length(x)-5, "populations"))
 
